@@ -2,9 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="author" content="新力 | 杨博骞">
+<meta name="copyright" content="© 2026 新力 | 杨博骞，保留所有权利">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>心算挑战 · 单屏版</title>
-<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2230'/%3E%3Ctext x='16' y='23' font-size='20' font-family='monospace' fill='%23e4572e' text-anchor='middle'%3E%3F%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <style>
   :root{
     --paper:#faf6ee;--paper-2:#f3ece0;--ink:#1b2230;--ink-2:#4a5464;--ink-3:#8a93a3;
@@ -132,6 +137,8 @@
     font-family:var(--font-num);font-size:clamp(26px,9vw,64px);font-weight:700;line-height:1.2;
     text-align:center;letter-spacing:.4px;font-variant-numeric:tabular-nums;
   }
+  .question.mid{font-size:clamp(22px,6.4vw,46px)}
+  .question.long{font-size:clamp(19px,4.6vw,34px);line-height:1.35}
   .question .op{color:var(--ink-3);padding:0 3px}
   .question .qmark{color:var(--accent)}
 
@@ -259,7 +266,8 @@
     background:var(--paper-2);border-radius:9px;padding:12px 12px;margin-bottom:10px;text-align:center;
   }
   .revive-q small{display:block;font-family:var(--font-ui);font-size:11.5px;font-weight:400;color:var(--ink-3);margin-top:5px}
-  .revive-options .opt{font-size:clamp(12.5px,3.2vw,16px);min-height:48px;padding:8px 4px;line-height:1.35;word-break:break-word}
+  .revive-options{grid-template-columns:1fr;gap:7px}
+.revive-options .opt{font-size:clamp(12px,3vw,15px);min-height:42px;padding:9px 10px;line-height:1.4;word-break:break-word;text-align:left}
   .revive-card .modal-head .mode-chip{font-size:11px}
 </style>
 </head>
@@ -271,7 +279,7 @@
       <div class="mark" aria-hidden="true">?</div>
       <div class="who-text">
         <b id="headName">未取名</b>
-        <span id="headMeta">初中 · 25 秒 · 错 6 题止</span>
+        <span id="headMeta">初中 · 25 秒 · 错 5 题止</span>
       </div>
     </div>
     <div class="bar-actions">
@@ -305,16 +313,16 @@
           <label>难度类型</label>
           <div class="levels" id="levelGroup" role="group" aria-label="难度选择">
             <button type="button" class="level-btn" data-level="primary" aria-pressed="false">
-              <b>小学</b><small>10s · 200<br>错 8</small>
+              <b>小学</b><small>10s · 200<br>错 4</small>
             </button>
             <button type="button" class="level-btn" data-level="junior" aria-pressed="true">
-              <b>初中</b><small>25s · 250<br>错 6</small>
+              <b>初中</b><small>25s · 250<br>错 5</small>
             </button>
             <button type="button" class="level-btn" data-level="senior" aria-pressed="false">
-              <b>高中</b><small>35s · 325<br>错 5</small>
+              <b>高中</b><small>35s · 325<br>错 6</small>
             </button>
             <button type="button" class="level-btn" data-level="university" aria-pressed="false">
-              <b>大学</b><small>60s · 425<br>错 4</small>
+              <b>大学</b><small>60s · 425<br>错 8</small>
             </button>
           </div>
         </div>
@@ -322,7 +330,7 @@
 
       <button type="button" class="start-btn" id="startBtn">开始挑战</button>
       <p class="foot-hint" id="startHint">每题 250 分 · 键盘 1–4 选答案</p>
-      <p class="byline"><b>© 新力 | 杨博骞</b> · 心算挑战 v2.0.0 · 更新于 2026-11-19 · 单屏版 / 复活赛</p>
+      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v2.1.0 · 单屏版 / 复活赛<br>更新于 2026-11-30 <br><a href="https://ybq.pages.dev">点击进入管理员界面</a> <br>© 2026 保留所有权利</p>
     </section>
 
     <section class="view" id="viewPlay" hidden>
@@ -430,7 +438,7 @@
     </div>
     <div class="modal-body rules-body">
       <h3>怎么算结束</h3>
-      <p>题目不限量。每答错一题（含超时）扣一份「错题额度」，额度用完即本轮结束；答对不会把额度补回来。额度和难度挂钩：难题容错更少，但每题更值钱。</p>
+      <p>题目不限量。每答错一题（含超时）扣一份「错题额度」，额度用完即本轮结束；答对不会把额度补回来。额度和难度挂钩：题越难、限时越宽，容错额度也越多，每题更值钱。</p>
 
       <h3>复活赛</h3>
       <p>额度归零时先别急着结算：系统会出一道公式 / 知识点四选一，<b>限时 20 秒</b>答对就回 1 份额度继续答题。每轮最多复活 2 次，复活不额外加分。答错、超时或放弃复活，本轮立即结束并进入结算。</p>
@@ -456,7 +464,7 @@
       <p>键盘 1 / 2 / 3 / 4（或 A / B / C / D）直接选答案；点「退出」放弃本轮，不计入排行榜。</p>
 
       <h3>版本</h3>
-      <p>心算挑战 v2.0.0 · 作者 新力 | 杨博骞 · 2026-11-19 更新：单屏界面 + 累计错题额度 + 错题解析 + 分难度榜 + 复活赛。</p>
+      <p>心算挑战 v2.1.0 · 作者 新力 | 杨博骞 · 2026-11-21 更新：容错改为 4 / 5 / 6 / 8，题目按学段知识点出题，统一使用真实数学符号。</p>
     </div>
   </div>
 </div>
@@ -471,10 +479,10 @@
   var RING_LEN = 2 * Math.PI * 19.5;
 
   var LEVELS = {
-    primary: { name: '小学', seconds: 10, value: 200, limit: 8 },
-    junior: { name: '初中', seconds: 25, value: 250, limit: 6 },
-    senior: { name: '高中', seconds: 35, value: 325, limit: 5 },
-    university: { name: '大学', seconds: 60, value: 425, limit: 4 }
+    primary: { name: '小学', seconds: 10, value: 200, limit: 4 },
+    junior: { name: '初中', seconds: 25, value: 250, limit: 5 },
+    senior: { name: '高中', seconds: 35, value: 325, limit: 6 },
+    university: { name: '大学', seconds: 60, value: 425, limit: 8 }
   };
 
   var state = {
@@ -534,158 +542,242 @@
     return node;
   }
 
-  /* ============ 出题：每题自带解析步骤 ============ */
+    var SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  function sup(n) {
+    return String(n).split('').map(function (ch) { return SUP[ch] || ch; }).join('');
+  }
+  function frac(a, b) { return a + '⁄' + b; }   /* 真实分数斜线 U+2044 */
+
+  /* ============ 出题：每题自带知识点与解析步骤 ============ */
   function makeQuestion(level) {
     var a, b, c, d, q, t;
 
+    /* ---------- 小学：整数四则、混合运算、整数几何 ---------- */
     if (level === 'primary') {
-      t = rand(1, 4);
+      t = rand(1, 6);
       if (t === 1) {
-        a = rand(2, 15); b = rand(2, 15);
+        a = rand(12, 89); b = rand(11, 59);
         return {
           text: a + ' + ' + b,
           answer: a + b,
-          steps: '个位 ' + (a % 10) + ' + ' + (b % 10) + ' = ' + ((a % 10) + (b % 10)) + '，十位再相加，合计 ' + (a + b) + '。'
+          steps: '【整数加法】个位 ' + (a % 10) + ' + ' + (b % 10) + ' = ' + ((a % 10) + (b % 10)) +
+            '，再看十位，相加得 ' + (a + b) + '。'
         };
       }
       if (t === 2) {
-        a = rand(8, 20); b = rand(1, a - 1);
+        a = rand(45, 98); b = rand(11, a - 10);
         return {
           text: a + ' − ' + b,
           answer: a - b,
-          steps: '个位 ' + (a % 10) + ' 减 ' + b + ' 不够，向十位借 10：' + (a % 10 + 10) + ' − ' + b + ' = ' + (a % 10 + 10 - b) + '，十位少 1，结果是 ' + (a - b) + '。'
+          steps: '【整数减法】个位不够减就向十位借 1 当 10，' + a + ' − ' + b + ' = ' + (a - b) + '。'
         };
       }
       if (t === 3) {
-        a = rand(2, 9); b = rand(2, 9);
-        return { text: a + ' × ' + b, answer: a * b, steps: '查九九乘法表：' + a + ' × ' + b + ' = ' + (a * b) + '。' };
-      }
-      b = rand(2, 9); q = rand(2, 9);
-      return {
-        text: (b * q) + ' ÷ ' + b,
-        answer: q,
-        steps: '想乘法：' + b + ' × ' + q + ' = ' + (b * q) + '，所以 ' + (b * q) + ' ÷ ' + b + ' = ' + q + '。'
-      };
-    }
-
-    if (level === 'junior') {
-      t = rand(1, 5);
-      if (t === 1) {
-        a = rand(120, 480); b = rand(90, a - 20);
-        return {
-          text: a + ' + ' + b,
-          answer: a + b,
-          steps: '按位相加：个位 ' + (a % 10) + ' + ' + (b % 10) + ' = ' + ((a % 10) + (b % 10)) + '，进位继续累加，最后得 ' + (a + b) + '。'
-        };
-      }
-      if (t === 2) {
-        a = rand(320, 900); b = rand(80, a - 30);
-        return {
-          text: a + ' − ' + b,
-          answer: a - b,
-          steps: '逐位相减，个位或十位不够就向左借 1 当 10，' + a + ' − ' + b + ' = ' + (a - b) + '。'
-        };
-      }
-      if (t === 3) {
-        a = rand(11, 39); b = rand(3, 9);
+        a = rand(3, 9); b = rand(4, 9);
         return {
           text: a + ' × ' + b,
           answer: a * b,
-          steps: '拆位相乘：' + (Math.floor(a / 10) * 10) + ' × ' + b + ' = ' + (Math.floor(a / 10) * 10 * b) + '，' +
-            (a % 10) + ' × ' + b + ' = ' + ((a % 10) * b) + '，相加得 ' + (a * b) + '。'
+          steps: '【乘法口诀】' + a + ' × ' + b + ' = ' + (a * b) + '。'
         };
       }
       if (t === 4) {
-        b = rand(3, 12); q = rand(12, 40);
+        b = rand(3, 9); q = rand(4, 9);
         return {
           text: (b * q) + ' ÷ ' + b,
           answer: q,
-          steps: '用乘法反推：' + b + ' × ' + q + ' = ' + (b * q) + '，所以商是 ' + q + '。'
+          steps: '【除法与乘法互逆】因为 ' + b + ' × ' + q + ' = ' + (b * q) + '，所以 ' + (b * q) + ' ÷ ' + b + ' = ' + q + '。'
         };
       }
-      a = rand(6, 19); b = rand(3, 9); c = rand(4, a * b - 1);
+      if (t === 5) {
+        a = rand(6, 18); b = rand(3, 9); c = rand(2, 6);
+        return {
+          text: '(' + a + ' + ' + b + ') × ' + c,
+          answer: (a + b) * c,
+          steps: '【带括号的四则运算】先算括号：' + a + ' + ' + b + ' = ' + (a + b) + '；再乘：' + (a + b) + ' × ' + c + ' = ' + ((a + b) * c) + '。'
+        };
+      }
+      a = rand(3, 12); b = rand(4, 12);
       return {
-        text: a + ' × ' + b + ' − ' + c,
-        answer: a * b - c,
-        steps: '先乘后减：' + a + ' × ' + b + ' = ' + (a * b) + '，再减 ' + c + '，得 ' + (a * b - c) + '。'
+        text: '长 ' + a + '、宽 ' + b + ' 的长方形，面积',
+        answer: a * b,
+        steps: '【长方形面积】面积 = 长 × 宽 = ' + a + ' × ' + b + ' = ' + (a * b) + '。'
       };
     }
 
-    if (level === 'senior') {
-      t = rand(1, 4);
+    /* ---------- 初中：分数、百分数、一元一次方程、乘法公式、几何角 ---------- */
+    if (level === 'junior') {
+      t = rand(1, 6);
       if (t === 1) {
-        a = rand(11, 25);
+        b = rand(3, 8); a = rand(1, b - 1); c = rand(2, 9);
+        while (gcd(a, b) !== 1) { a = rand(1, b - 1); }
         return {
-          text: a + '²',
-          answer: a * a,
-          steps: a + '² 就是 ' + a + ' × ' + a + ' = ' + (a * a) + '。'
+          text: frac(a, b) + ' × ' + (b * c),
+          answer: a * c,
+          steps: '【分数乘法】分数乘整数，分子乘整数：' + a + ' × ' + (b * c) + ' = ' + (a * b * c) +
+            '，再除以分母 ' + b + '，得 ' + (a * c) + '。'
         };
       }
       if (t === 2) {
-        a = rand(2, 9); c = rand(5, 19);
+        a = rand(60, 480); b = [10, 20, 25, 50][rand(0, 3)];
+        while ((a * b) % 100 !== 0) a = rand(60, 480);
         return {
-          text: '(' + a + ' + ' + c + ')²',
-          answer: (a + c) * (a + c),
-          steps: '先算括号：' + a + ' + ' + c + ' = ' + (a + c) + '；再平方：' + (a + c) + ' × ' + (a + c) + ' = ' + ((a + c) * (a + c)) + '。'
+          text: a + ' 的 ' + b + '%',
+          answer: (a * b) / 100,
+          steps: '【百分数】' + b + '% = ' + frac(b, 100) + '，所以 ' + a + ' × ' + frac(b, 100) + ' = ' + ((a * b) / 100) + '。'
         };
       }
       if (t === 3) {
-        a = rand(6, 30);
+        a = rand(2, 9); b = rand(5, 30); c = rand(2, 9);
         return {
-          text: '√' + (a * a),
-          answer: a,
-          steps: '因为 ' + a + '² = ' + (a * a) + '，所以 √' + (a * a) + ' = ' + a + '。'
+          text: a + 'x + ' + b + ' = ' + (a * c + b) + '，x',
+          answer: c,
+          steps: '【一元一次方程】两边先减 ' + b + ' 得 ' + a + 'x = ' + (a * c) + '，再两边除以 ' + a + '，x = ' + c + '。'
         };
       }
-      a = rand(12, 40); b = rand(3, 9); c = rand(2, 8); d = rand(10, 90);
+      if (t === 4) {
+        a = rand(9, 20); b = rand(3, a - 4);
+        return {
+          text: '(' + a + ' + ' + b + ')(' + a + ' − ' + b + ')',
+          answer: (a + b) * (a - b),
+          steps: '【平方差公式】(a + b)(a − b) = a² − b²，即 ' + a + '² − ' + b + '² = ' + (a * a) + ' − ' + (b * b) + ' = ' + ((a + b) * (a - b)) + '。'
+        };
+      }
+      if (t === 5) {
+        a = rand(35, 80); b = rand(25, 160 - a);
+        return {
+          text: '三角形两内角 ' + a + '° 和 ' + b + '°，第三角',
+          answer: 180 - a - b,
+          steps: '【三角形内角和】三个内角和为 180°，第三个角 = 180° − ' + a + '° − ' + b + '° = ' + (180 - a - b) + '°。'
+        };
+      }
+      a = rand(3, 9); b = rand(2, a - 1); c = 3 * rand(4, 15) - a - b;
       return {
-        text: a + ' × ' + b + ' + ' + c + ' × ' + d,
-        answer: a * b + c * d,
-        steps: '两项分别相乘：' + a + '×' + b + ' = ' + (a * b) + '，' + c + '×' + d + ' = ' + (c * d) + '，相加得 ' + (a * b + c * d) + '。'
+        text: '(' + a + ' + ' + b + ' + ' + c + ') ÷ 3',
+        answer: (a + b + c) / 3,
+        steps: '【平均数】三个数相加 = ' + (a + b + c) + '，除以个数 3，平均数是 ' + ((a + b + c) / 3) + '。'
       };
     }
 
-    t = rand(1, 5);
+    /* ---------- 高中：幂、根式、对数、组合、数列、三角 ---------- */
+    if (level === 'senior') {
+      t = rand(1, 7);
+      if (t === 1) {
+        a = [2, 3][rand(0, 1)]; b = rand(4, 6);
+        return {
+          text: a + sup(b),
+          answer: Math.pow(a, b),
+          steps: '【幂运算】' + a + sup(b) + ' 表示 ' + b + ' 个 ' + a + ' 连乘 = ' + Math.pow(a, b) + '。'
+        };
+      }
+      if (t === 2) {
+        a = rand(8, 25);
+        return {
+          text: '√' + (a * a),
+          answer: a,
+          steps: '【平方根】因为 ' + a + '² = ' + (a * a) + '，所以 √' + (a * a) + ' = ' + a + '。'
+        };
+      }
+      if (t === 3) {
+        a = [2, 3][rand(0, 1)]; b = rand(2, 5);
+        return {
+          text: 'log' + (a === 2 ? '₂' : '₃') + ' ' + Math.pow(a, b),
+          answer: b,
+          steps: '【对数定义】logₐ N 就是「' + a + ' 的几次方等于 N」，因为 ' + a + sup(b) + ' = ' + Math.pow(a, b) + '，所以答案是 ' + b + '。'
+        };
+      }
+      if (t === 4) {
+        a = rand(5, 9); b = rand(2, 3);
+        return {
+          text: 'C(' + a + ',' + b + ')',
+          answer: factorial(a) / (factorial(b) * factorial(a - b)),
+          steps: '【组合数】C(' + a + ', ' + b + ') = ' + a + '! ÷ (' + b + '! × ' + (a - b) + '!) = ' +
+            (factorial(a) / (factorial(b) * factorial(a - b))) + '。'
+        };
+      }
+      if (t === 5) {
+        a = rand(1, 9); d = rand(2, 9); b = rand(5, 12);
+        return {
+          text: '等差数列 a₁ = ' + a + '，公差 d = ' + d + '，a' + sup(b) + '',
+          answer: a + (b - 1) * d,
+          steps: '【等差数列通项】aₙ = a₁ + (n − 1)d，所以 a' + sup(b) + ' = ' + a + ' + ' + (b - 1) + ' × ' + d + ' = ' + (a + (b - 1) * d) + '。'
+        };
+      }
+      if (t === 6) {
+        a = [2, 3][rand(0, 1)]; b = rand(3, 5);
+        var sum = 0, term = 1, seq = [];
+        for (var s = 0; s <= b; s += 1) { seq.push(term); sum += term; term *= a; }
+        return {
+          text: seq.join(' + '),
+          answer: sum,
+          steps: '【等比数列求和】首项 1、公比 ' + a + '，前 ' + (b + 1) + ' 项和 = (1 − ' + a + sup(b + 1) + ') ÷ (1 − ' + a + ') = ' + sum + '。'
+        };
+      }
+      a = rand(5, 9);
+      return {
+        text: '(x + ' + a + ')' + sup(3) + ' 中 x' + sup(2) + ' 的系数',
+        answer: 3 * a,
+        steps: '【二项式定理】(x + a)³ = x³ + 3x²a + 3xa² + a³，x² 的系数是 3 × ' + a + ' = ' + (3 * a) + '。'
+      };
+    }
+
+    /* ---------- 大学：导数、积分、极限、行列式、级数、组合 ---------- */
+    t = rand(1, 7);
     if (t === 1) {
-      a = rand(4, 6);
-      var parts = [];
-      for (var i = a; i >= 1; i -= 1) parts.push(i);
-      return { text: a + '!', answer: factorial(a), steps: a + '! = ' + parts.join(' × ') + ' = ' + factorial(a) + '。' };
+      a = rand(2, 5); b = rand(2, 4);
+      return {
+        text: 'f(x) = ' + b + 'x' + sup(a) + '，f′(' + 2 + ')',
+        answer: b * a * Math.pow(2, a - 1),
+        steps: '【求导】f′(x) = ' + (b * a) + 'x' + sup(a - 1) + '，代入 x = 2：' + (b * a) + ' × ' + Math.pow(2, a - 1) + ' = ' + (b * a * Math.pow(2, a - 1)) + '。'
+      };
     }
     if (t === 2) {
-      a = rand(5, 9); b = rand(2, 3);
-      var num = [];
-      for (var j = 0; j < b; j += 1) num.push(a - j);
+      a = rand(2, 5); b = rand(2, 4);
       return {
-        text: 'C(' + a + ',' + b + ')',
-        answer: factorial(a) / (factorial(b) * factorial(a - b)),
-        steps: 'C(' + a + ',' + b + ') = (' + num.join(' × ') + ') / ' + b + '! = ' + (factorial(a) / factorial(a - b)) +
-          ' / ' + factorial(b) + ' = ' + (factorial(a) / (factorial(b) * factorial(a - b))) + '。'
+        text: '∫₀' + sup(b) + ' ' + (a + 1) + 'x' + sup(a) + ' dx',
+        answer: Math.pow(b, a + 1),
+        steps: '【定积分】∫ ' + (a + 1) + 'x' + sup(a) + ' dx = x' + sup(a + 1) + '，在 0 到 ' + b + ' 上取值：' + b + sup(a + 1) + ' − 0 = ' + Math.pow(b, a + 1) + '。'
       };
     }
     if (t === 3) {
-      a = rand(4, 10);
-      var powList = [];
-      for (var p = 1; p <= a; p += 1) powList.push(Math.pow(2, p));
-      return { text: '2^' + a, answer: Math.pow(2, a), steps: '2 连乘 ' + a + ' 次：' + powList.join(' → ') + '。' };
-    }
-    if (t === 4) {
-      var g = rand(2, 9), m1 = rand(2, 9), m2 = rand(2, 9);
-      while (gcd(m1, m2) !== 1 || m1 === m2) { m1 = rand(2, 9); m2 = rand(2, 9); }
-      var x = g * m1, y = g * m2;
+      a = rand(2, 9);
       return {
-        text: 'gcd(' + x + ',' + y + ')',
-        answer: g,
-        steps: '分解：' + x + ' = ' + m1 + ' × ' + g + '，' + y + ' = ' + m2 + ' × ' + g + '，两边共有的最大因数就是 ' + g + '。'
+        text: 'lim x→' + a + ' (x² − ' + (a * a) + ') ÷ (x − ' + a + ')',
+        answer: 2 * a,
+        steps: '【极限】x² − ' + (a * a) + ' = (x − ' + a + ')(x + ' + a + ')，约去 (x − ' + a + ')，极限为 2 × ' + a + ' = ' + (2 * a) + '。'
       };
     }
-    b = rand(3, 9);
-    var k = rand(2, 6), r = rand(1, b - 1);
-    a = b * k + r;
+    if (t === 4) {
+      var p1, p2, p3, p4, det;
+      do { p1 = rand(2, 6); p2 = rand(1, p1 - 1); p3 = rand(1, 5); p4 = rand(p1, 8); det = p1 * p4 - p2 * p3; } while (det <= 0);
+      return {
+        text: '行列式 |' + p1 + ' ' + p2 + '; ' + p3 + ' ' + p4 + '|',
+        answer: det,
+        steps: '【二阶行列式】|a b; c d| = ad − bc = ' + p1 + '×' + p4 + ' − ' + p2 + '×' + p3 + ' = ' + (p1 * p4 - p2 * p3) + '。'
+      };
+    }
+    if (t === 5) {
+      a = rand(4, 6);
+      var fac = [];
+      for (var f = a; f >= 1; f -= 1) fac.push(f);
+      return {
+        text: a + '!',
+        answer: factorial(a),
+        steps: '【阶乘】' + a + '! = ' + fac.join(' × ') + ' = ' + factorial(a) + '。'
+      };
+    }
+    if (t === 6) {
+      a = rand(10, 30);
+      return {
+        text: '1 + 2 + 3 + ⋯ + ' + a + '',
+        answer: a * (a + 1) / 2,
+        steps: '【等差数列求和】Σ k = n(n + 1) ÷ 2 = ' + a + ' × ' + (a + 1) + ' ÷ 2 = ' + (a * (a + 1) / 2) + '。'
+      };
+    }
+    a = rand(5, 9); b = rand(2, 3);
     return {
-      text: a + ' mod ' + b,
-      answer: r,
-      steps: '找不超过 ' + a + ' 的最大倍数：' + b + ' × ' + k + ' = ' + (b * k) + '，' + a + ' − ' + (b * k) + ' = ' + r + '，余数即 ' + r + '。'
+      text: 'C(' + a + ',' + b + ')',
+      answer: factorial(a) / (factorial(b) * factorial(a - b)),
+      steps: '【组合数】C(' + a + ', ' + b + ') = ' + a + '! ÷ (' + b + '! × ' + (a - b) + '!) = ' + (factorial(a) / (factorial(b) * factorial(a - b))) + '。'
     };
   }
 
@@ -800,13 +892,18 @@
     $('qCorrect').textContent = String(state.correct);
 
     var frag = document.createDocumentFragment();
-    q.text.split(' ').forEach(function (part) {
+    q.text.split(' ').forEach(function (part, i) {
+      if (i > 0) frag.appendChild(document.createTextNode(' '));
       if (part === '+' || part === '−' || part === '×' || part === '÷') frag.appendChild(el('span', 'op', part));
       else frag.appendChild(document.createTextNode(part));
     });
     frag.appendChild(el('span', 'qmark', ' = ?'));
     var box = $('questionText');
     box.textContent = '';
+    box.className = 'question';
+    var len = q.text.length;
+    if (len > 18) box.className = 'question long';
+    else if (len > 11) box.className = 'question mid';
     box.appendChild(frag);
 
     var wrap = $('options');

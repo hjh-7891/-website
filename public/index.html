@@ -2,11 +2,14 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="author" content="新力 | 杨博骞">
+<meta name="copyright" content="© 2026 新力 | 杨博骞，保留所有权利">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>心算挑战 · 数学练习</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="alternate icon" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <style>
   :root{
     --paper:#faf6ee; --paper-2:#f3ece0; --ink:#1b2230; --ink-2:#4c5566; --ink-3:#7c8494;
@@ -65,6 +68,7 @@
     display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;
     font-size:11.5px;color:var(--ink-3);
   }
+  .foot .cp{color:var(--ink-3);opacity:.85;letter-spacing:.2px}
   .foot a{color:var(--ink-3);text-decoration:none;border-bottom:1px solid rgba(124,132,148,.45)}
   @media (min-width:640px){
     .actions{flex-direction:row}
@@ -77,10 +81,10 @@
   <main class="card">
     <span class="badge">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19V9M10 19V4M16 19v-7M22 19h-2"/></svg>
-      跨设备排行榜 · 免登录<sup>*</sup>
+      跨设备排行榜 · 免登录
     </span>
 
-    <h1>一道 <em>250</em> 分<sup>**</sup>，<br>你能撑几题？</h1>
+    <h1>一道 <em>250</em> 分，<br>你能撑几题？</h1>
 
     <p class="lead">
       不限题数的心算练习：小学 10 秒、初中 25 秒、高中 35 秒、大学 60 秒，每题固定 250 分按难度折算。
@@ -89,10 +93,10 @@
     </p>
 
     <dl class="facts">
-      <div><dt>难度分档</dt><dd>四档 <small><br>容错 8 / 6 / 5 / 4</small></dd></div>
-      <div><dt>每题分值</dt><dd>200–425 <small><br>250 分基准</small></dd></div>
-      <div><dt>复活赛</dt><dd>2 次 <small><br>20 秒 / 次</small></dd></div>
-      <div><dt>排行口径</dt><dd>最好单局 <small><br>同难度内</small></dd></div>
+      <div><dt>难度分档</dt><dd>四档 <small>容错 4 / 5 / 6 / 8</small></dd></div>
+      <div><dt>每题分值</dt><dd>200–425 <small>250 分基准</small></dd></div>
+      <div><dt>复活赛</dt><dd>2 次 <small>20 秒 / 次</small></dd></div>
+      <div><dt>排行口径</dt><dd>最好单局 <small>同难度内</small></dd></div>
     </dl>
 
     <div class="actions">
@@ -104,19 +108,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0z"/></svg>
         查看排行榜
       </a>
-      <a class="btn btn-ghost" href="https://ybq-mathgame.pages.dev/math">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M6 4h12v5a6 6 0 0 1-12 0z"/></svg>
-        前往网站
-      </a>
     </div>
 
     <p class="foot">
-      <span>© 新力 | 杨博骞 · v2.0.0 · 2026-11-19</span>
+      <span>作者 新力 | 杨博骞 · v2.1.0 · 2026-11-21 · <span class="cp">© 2026 保留所有权利</span></span>
       <a href="math.html">进入练习页</a>
-      <br>
-      <span>本项目开源于 <a href="https://github.com/hjh-7891/-website" target="_blank">GitHub</a>，欢迎提交问题或建议。</span><br>
-      * 须登入数据库，且登记名字<br>
-      ** 250 分为基准分，按难度折算，最高可达 425 分
     </p>
   </main>
 </body>
