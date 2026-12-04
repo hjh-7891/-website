@@ -29,6 +29,10 @@
 
 题干一律用真实数学符号：`×` `÷` `−` `√` `∫` `Σ` 上标（`x²`、`2⁵`）、分数斜线 `⁄`、下标 `a₁`，不使用 `*`、`/`、`^` 等程序记号。
 
+**公式排版**：题面与解析再经过一层格式化（`fmt()`），把符号串交给**浏览器原生 MathML** 排版 —— `fmt()` 只负责把文本切成「中文段 / 公式段」，公式段转成 `<math>` 标记树：`mfrac` 分数、`msqrt` 根号、`msup`/`msub`/`msubsup` 上下标、`munder` 排 `lim` 下限、`mtable` 排二阶行列式、`msubsup` 排组合数 `C₉³`。
+
+排版由浏览器数学引擎完成，分数线长度、根号上划线的覆盖范围、上下标基线、积分上下限位置都自动计算，不再用 CSS 拼装（旧的 `.fr` / `.sq` / `.det` / `.ig` 样式已删除）。依然不加载 KaTeX、MathJax 或任何 CDN，断网、双击打开都能正常显示；浏览器不支持 MathML 时内容会退化成可读的线性文本。
+
 排行榜按**难度分四档**，每档单独排名，排序依据是**最高单局分**（同一昵称取最好那一局，并列时依次比局数、最高连击）。
 
 ## 目录
@@ -36,7 +40,9 @@
 ```
 public/math.html          游戏页（访问 /math.html）
 public/index.html        首页：玩法介绍 + 两个按钮（开始挑战 → math.html / 查看排行榜 → math.html?rank=1，直达排行榜弹窗）
-functions/api/[[path]].js  排行榜接口（/api/* 全捕获）
+public/info.html          关于本站：玩法规则、题目范围、技术说明、版本记录
+public/admin.html         排行榜管理后台：输密码后查看 / 删除单条 / 清空
+functions/api/[[path]].js  排行榜与后台接口（/api/* 全捕获）
 ```
 
 ## 接口
@@ -46,6 +52,8 @@ functions/api/[[path]].js  排行榜接口（/api/* 全捕获）
 | GET | `/api/rank?level=junior` | 取某档排行榜，前 20 名；`level` 省略则返回全档合并榜，非法值 400 |
 | POST | `/api/score` | 提交一轮成绩，返回该档内本局名次与最新榜单 |
 | GET | `/api/health` | 自检，确认 KV 绑定正常 |
+| GET | `/api/admin?key=密码&level=junior` | 管理后台：读原始成绩记录（按时间倒序），密码错 401 |
+| POST | `/api/admin` | 管理后台操作：`{key, action:'delete', name, ts}` 删一条；`{key, action:'clear', level}` 清空某档，`level` 留空清空全部 |
 
 提交体：`{ name, score, correct, total, maxCombo, level }`
 - `name` 1–12 字且**必填**，控制字符会被清掉，空名返回 400「请填写昵称」
@@ -63,15 +71,29 @@ KV 单 key `rounds` 存一个数组，最多保留最近 600 轮：
 [{ "name": "小林", "score": 3750, "correct": 15, "total": 18, "maxCombo": 9, "level": "junior", "ts": "2026-11-16T09:12:00.000Z" }]
 ```
 
-排行榜按 `name` + `level` 分档聚合，排序依据是 `best`（该档最高单局分），并列时依次比局数、最高连击；`score` 只作为累计分附带返回，不参与排名。没有 `level` 字段或 `level` 非法的旧轮次不进入任何榜单。原始轮次不返回给前端。
+排行榜按 `name` + `level` 分档聚合，排序依据是 `best`（该档最高单局分），并列时依次比局数、最高连击；`score` 只作为累计分附带返回，不参与排名。没有 `level` 字段或 `level` 非法的旧轮次不进入任何榜单。原始轮次不通过 `/api/rank` 返回给前端，只有带管理密码的 `/api/admin` 能读到。
+
+## 管理后台
+
+访问 `/admin.html`，输入管理员密码后可以：
+
+- 按难度筛选查看全部原始成绩（时间、昵称、难度、得分、答对/总、最高连击）
+- 删除单条记录（按「昵称 + 提交时间」精确匹配）
+- 清空某一难度，或清空全部
+
+管理员密码读环境变量 `ADMIN_PASS`，**没配置时默认 `7891`**。上线前建议在 Cloudflare Pages → Settings → Environment variables 里加一条 `ADMIN_PASS` 换成自己的密码，改完重新部署即可。
+
+注意两点：密码是随请求发到服务端校验的，所以**必须是部署在 Pages 上**才有后台可删；本地双击打开 `admin.html` 会提示「没有后端接口」。另外这是简单的口令校验，不做限流，公网长期暴露建议加 Cloudflare Access 之类的边界防护。
 
 ## 部署
 
 1. Cloudflare 控制台 → Workers & Pages → Create → Pages → 连 GitHub 仓库（放本目录的 `public/` 与 `functions/`）。
 2. 框架预设「没有」，构建命令留空，构建输出目录填 `public`。
 3. Settings → Functions → KV namespace bindings：变量名 `RANK`，选（或新建）一个 KV 命名空间。**名字必须是 RANK**，代码读的是 `env.RANK`。
-4. 打开 `https://<项目>.pages.dev/math.html` 玩一局，看到右上角变成「云端榜单」即成功。
-5. 自检：`https://<项目>.pages.dev/api/health` 应返回 `{"ok":true,"data":{"kv":"ok","rounds":0}}`。
+4. Settings → Environment variables（可选但建议）：`ADMIN_PASS` = 你的后台密码，不配置就用默认 `7891`。
+5. 打开 `https://<项目>.pages.dev/math.html` 玩一局，看到右上角变成「云端榜单」即成功。
+6. 自检：`https://<项目>.pages.dev/api/health` 应返回 `{"ok":true,"data":{"kv":"ok","rounds":0}}`。
+7. 后台：`https://<项目>.pages.dev/admin.html`。
 
 ## 已知限制
 
@@ -83,7 +105,22 @@ KV 单 key `rounds` 存一个数组，最多保留最近 600 轮：
 
 ## 版本
 
-**v2.1.0** · 作者 新力 | 杨博骞 · 2026-11-21
+**v2.3.0** · 作者 新力 | 杨博骞 · 2026-12-04
+
+- 公式排版从「CSS 拼装」整体换成**浏览器原生 MathML**：`fmt()` 输出 `<math>` 标记树，分数线长度、根号覆盖范围、上下标基线、积分上下限全部交给浏览器数学引擎
+- 删除旧的 `.fr` / `.sq` / `.det` / `.ig` 样式与正则拼装逻辑，改为 `mathML()` 词法扫描（行列式走 `mtable`，分数走 `mfrac`，根号走 `msqrt`，`lim` 走 `munder`）
+- 题面长句自动换行（`.qmath` 改为块级 + 可断行），中文与公式混排间距按段控制
+- 仍然零依赖、零 CDN，离线双击可用
+
+**v2.2.0** · 作者 新力 | 杨博骞 · 2026-12-04
+
+- 题面、选项与错题解析改用公式排版：分数竖排、根号带上划线、真上下标、积分上下限、二阶行列式两行两列、组合数 `C₉³`、`log₂`、`lim x→3`，全部零依赖 CSS 实现
+- 新增排行榜管理后台 `admin.html`：密码登录、按难度筛选、删除单条、清空单档 / 全部
+- 新增关于页 `info.html`：玩法规则、题目范围、技术说明、版本记录
+- 后端新增 `/api/admin` 接口（GET 读原始记录、POST 删除 / 清空），密码读 `ADMIN_PASS`，默认 `7891`
+- 首页与游戏页页脚加上「关于本站 / 排行榜管理」入口
+
+**v2.1.0** · 2026-11-21
 
 - 单屏界面：主界面一屏内展示完，排行榜 / 结算解析 / 规则 / 复活赛全部走弹窗
 - 累计错题额度制（取代按题数与生命值判定）

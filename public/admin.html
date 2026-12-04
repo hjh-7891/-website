@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="author" content="新力 | 杨博骞">
+<meta name="copyright" content="© 2026 新力 | 杨博骞，保留所有权利">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>排行榜管理 · 心算挑战</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --paper:#faf6ee; --paper-2:#f3ece0; --card:#fffdf8; --ink:#1b2230; --ink-2:#4c5566; --ink-3:#7c8494;
+    --accent:#e4572e; --teal:#27756a; --line:#e2d9c8; --red:#c0392b;
+    --font-ui:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --font-num:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh;background:var(--paper);color:var(--ink);font-family:var(--font-ui);
+    padding:26px 16px 46px;
+    background-image:radial-gradient(rgba(27,34,48,.055) 1px,transparent 1px);
+    background-size:18px 18px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand svg{width:34px;height:34px}
+  .brand b{display:block;font-size:15.5px;letter-spacing:.2px}
+  .brand span{display:block;font-size:11.5px;color:var(--ink-3);margin-top:1px}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--teal);
+    background:rgba(39,117,106,.1);border-radius:999px;padding:4px 10px;
+  }
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px;box-shadow:0 16px 36px -30px rgba(27,34,48,.5);
+  }
+  .card + .card{margin-top:14px}
+
+  /* 登录 */
+  .login{max-width:380px;margin:8vh auto 0;text-align:center}
+  .login .ico{
+    width:50px;height:50px;margin:0 auto 14px;display:grid;place-items:center;
+    border-radius:14px;background:rgba(228,87,46,.09);border:1px solid rgba(228,87,46,.22);color:var(--accent);
+  }
+  .login .ico svg{width:23px;height:23px}
+  .login h1{margin:0 0 6px;font-size:19px}
+  .login p{margin:0 0 18px;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+  .row{display:flex;gap:8px}
+  input[type=password]{
+    flex:1 1 auto;min-width:0;height:44px;padding:0 13px;border-radius:10px;
+    border:1px solid var(--line);background:var(--paper-2);color:var(--ink);
+    font-size:15px;font-family:var(--font-num);letter-spacing:2px;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  input[type=password]:focus{border-color:rgba(228,87,46,.55);box-shadow:0 0 0 3px rgba(228,87,46,.12)}
+  .btn{
+    height:44px;padding:0 18px;border-radius:10px;cursor:pointer;white-space:nowrap;
+    border:1px solid var(--line);background:var(--paper-2);color:var(--ink);
+    font-family:var(--font-ui);font-size:13.5px;font-weight:600;transition:background .15s,border-color .15s;
+  }
+  .btn:hover{background:#ece3d3}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff8ee}
+  .btn-primary:hover{background:#d34a24;border-color:#d34a24}
+  .btn-danger{color:var(--red);border-color:rgba(192,57,43,.3);background:rgba(192,57,43,.06)}
+  .btn-danger:hover{background:rgba(192,57,43,.12)}
+  .btn-sm{height:30px;padding:0 10px;font-size:12px;border-radius:7px}
+  .err{min-height:16px;margin-top:9px;font-size:12px;color:var(--red)}
+
+  /* 工具栏 */
+  .bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{
+    height:32px;padding:0 12px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:transparent;color:var(--ink-2);
+    font-family:var(--font-ui);font-size:12.5px;
+  }
+  .tab[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff8ee}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .stat{margin:14px 0 6px;font-size:12px;color:var(--ink-3)}
+  .stat b{color:var(--ink);font-family:var(--font-num);font-size:13.5px}
+
+  /* 表格 */
+  .tbl-wrap{overflow-x:auto;margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px}
+  th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-weight:600;color:var(--ink-3);font-size:11.5px;letter-spacing:.3px}
+  td.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+  tr:hover td{background:rgba(39,117,106,.04)}
+  .lv-primary{color:#2b6cb0}
+  .lv-junior{color:var(--teal)}
+  .lv-senior{color:#b7791f}
+  .lv-university{color:var(--accent)}
+  .empty{padding:30px 10px;text-align:center;color:var(--ink-3);font-size:13px}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    background:var(--ink);color:#fff8ee;font-size:13px;padding:10px 18px;border-radius:999px;
+    transition:opacity .2s,transform .2s;z-index:9;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .foot{margin-top:22px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--ink-3)}
+  .foot a{color:var(--ink-3);text-decoration:none;border-bottom:1px solid rgba(124,132,148,.45)}
+  .hint{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin-top:10px}
+  @media (max-width:520px){
+    .login{margin-top:4vh}
+    .card{padding:16px}
+    .row{flex-direction:column}
+    .btn{width:100%}
+    .tools .btn{width:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 登录 -->
+  <section class="card login" id="loginCard">
+    <div class="ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4.5" y="10.6" width="15" height="9.4" rx="2.6"/><path d="M8.2 10.6V7.4a3.8 3.8 0 0 1 7.6 0v3.2"/><path d="M12 14.6v2.3"/></svg>
+    </div>
+    <h1>排行榜管理</h1>
+    <p>输入管理员密码后才能查看和删除成绩记录</p>
+    <form id="loginForm" autocomplete="off">
+      <div class="row">
+        <input id="passInput" type="password" placeholder="管理员密码" autocomplete="off" aria-label="管理员密码">
+        <button class="btn btn-primary" type="submit">进入</button>
+      </div>
+    </form>
+    <div class="err" id="loginErr" role="alert"></div>
+  </section>
+
+  <!-- 管理面板 -->
+  <section id="panel" hidden>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#f3ece0" stroke="#e2d9c8"/>
+          <path d="M20 45V27M32 45V19M44 45V33" stroke="#27756a" stroke-width="4.6" stroke-linecap="round"/>
+          <path d="M16 49h32" stroke="#1b2230" stroke-width="3.4" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <b>成绩记录管理</b>
+          <span>心算挑战 · 云端 KV</span>
+        </div>
+      </div>
+      <span class="badge" id="connState">连接中…</span>
+    </header>
+
+    <div class="card">
+      <div class="bar">
+        <div class="tabs" id="tabs" role="group" aria-label="按难度筛选">
+          <button class="tab" type="button" data-level="" aria-pressed="true">全部</button>
+          <button class="tab" type="button" data-level="primary" aria-pressed="false">小学</button>
+          <button class="tab" type="button" data-level="junior" aria-pressed="false">初中</button>
+          <button class="tab" type="button" data-level="senior" aria-pressed="false">高中</button>
+          <button class="tab" type="button" data-level="university" aria-pressed="false">大学</button>
+        </div>
+        <div class="tools">
+          <button class="btn btn-sm" type="button" id="reloadBtn">刷新</button>
+          <button class="btn btn-sm btn-danger" type="button" id="clearLevelBtn">清空本难度</button>
+          <button class="btn btn-sm btn-danger" type="button" id="clearAllBtn">清空全部</button>
+          <button class="btn btn-sm" type="button" id="logoutBtn">退出</button>
+        </div>
+      </div>
+
+      <p class="stat">共 <b id="totalAll">0</b> 条总记录 · 当前显示 <b id="totalView">0</b> 条 · 每题分值 200 / 250 / 325 / 425</p>
+
+      <div class="tbl-wrap">
+        <table id="tbl" hidden>
+          <thead>
+            <tr>
+              <th>时间</th><th>昵称</th><th>难度</th><th>得分</th>
+              <th>答对 / 总</th><th>最高连击</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="emptyBox">正在加载…</div>
+
+      <p class="hint">
+        删除是直接从云端 KV 里移除那一条，无法撤销。清空只影响云端记录；别人浏览器里的本机榜不受影响。
+      </p>
+    </div>
+
+    <div class="foot">
+      <span>作者 新力 | 杨博骞 · v2.3.0 · <span>© 2026 保留所有权利</span></span>
+      <a href="index.html">返回首页</a>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY_STORE = 'math_admin_key';
+  var LEVEL_NAME = { primary: '小学', junior: '初中', senior: '高中', university: '大学' };
+  var LEVELS = ['primary', 'junior', 'senior', 'university'];
+
+  var pass = '';
+  var level = '';
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+  }
+
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    function p(n) { return n < 10 ? '0' + n : String(n); }
+    return (d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function api(path, options) {
+    return fetch(path, options).then(function (res) {
+      return res.json().then(function (body) { return { status: res.status, body: body }; },
+        function () { return { status: res.status, body: null }; });
+    });
+  }
+
+  function setConn(text, ok) {
+    var node = $('connState');
+    node.textContent = text;
+    node.style.color = ok ? 'var(--teal)' : 'var(--red)';
+    node.style.background = ok ? 'rgba(39,117,106,.1)' : 'rgba(192,57,43,.08)';
+  }
+
+  function showPanel() {
+    $('loginCard').hidden = true;
+    $('panel').hidden = false;
+    load();
+  }
+
+  function load() {
+    var url = '/api/admin?key=' + encodeURIComponent(pass) + (level ? '&level=' + level : '');
+    setConn('连接中…', true);
+    api(url, { headers: { accept: 'application/json' } }).then(function (r) {
+      if (!r.body) { setConn('接口没响应', false); renderEmpty('拿不到数据，检查一下部署'); return; }
+      if (r.status === 401) { logout('密码不对，重新输入'); return; }
+      if (!r.body.ok) { setConn('出错了', false); renderEmpty(r.body.error || '接口返回错误'); return; }
+      setConn('已连接 KV', true);
+      render(r.body.data);
+    }).catch(function () {
+      setConn('网络错误', false);
+      renderEmpty('请求失败，检查网络或部署状态');
+    });
+  }
+
+  function renderEmpty(text) {
+    $('tbl').hidden = true;
+    $('emptyBox').hidden = false;
+    $('emptyBox').textContent = text;
+    $('totalView').textContent = '0';
+  }
+
+  function render(data) {
+    var list = data.list || [];
+    $('totalAll').textContent = String(data.total || 0);
+    $('totalView').textContent = String(list.length);
+
+    var body = $('tbody');
+    body.textContent = '';
+
+    if (!list.length) {
+      renderEmpty(level ? ('这一难度还没有记录') : '还没有任何成绩记录');
+      return;
+    }
+
+    $('tbl').hidden = false;
+    $('emptyBox').hidden = true;
+
+    list.forEach(function (item) {
+      var tr = document.createElement('tr');
+
+      var tdTime = document.createElement('td');
+      tdTime.className = 'num';
+      tdTime.textContent = fmtTime(item.ts);
+      tr.appendChild(tdTime);
+
+      var tdName = document.createElement('td');
+      tdName.textContent = item.name || '（空）';
+      tr.appendChild(tdName);
+
+      var tdLv = document.createElement('td');
+      tdLv.className = 'lv-' + (item.level || '');
+      tdLv.textContent = LEVEL_NAME[item.level] || item.level || '—';
+      tr.appendChild(tdLv);
+
+      var tdScore = document.createElement('td');
+      tdScore.className = 'num';
+      tdScore.textContent = Number(item.score || 0).toLocaleString('zh-CN');
+      tr.appendChild(tdScore);
+
+      var tdCorrect = document.createElement('td');
+      tdCorrect.className = 'num';
+      tdCorrect.textContent = (item.correct === undefined ? '—' : item.correct) + ' / ' +
+        (item.total === undefined ? '—' : item.total);
+      tr.appendChild(tdCorrect);
+
+      var tdCombo = document.createElement('td');
+      tdCombo.className = 'num';
+      tdCombo.textContent = item.maxCombo === undefined ? '—' : String(item.maxCombo);
+      tr.appendChild(tdCombo);
+
+      var tdAct = document.createElement('td');
+      var del = document.createElement('button');
+      del.className = 'btn btn-sm btn-danger';
+      del.type = 'button';
+      del.textContent = '删除';
+      del.addEventListener('click', function () {
+        if (!window.confirm('删除「' + (item.name || '') + '」这条记录？无法撤销。')) return;
+        del.disabled = true;
+        api('/api/admin', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ key: pass, action: 'delete', name: item.name, ts: item.ts })
+        }).then(function (r) {
+          if (r.body && r.body.ok) { toast('已删除 1 条'); load(); }
+          else { del.disabled = false; toast((r.body && r.body.error) || '删除失败'); }
+        }).catch(function () { del.disabled = false; toast('网络错误'); });
+      });
+      tdAct.appendChild(del);
+      tr.appendChild(tdAct);
+
+      body.appendChild(tr);
+    });
+  }
+
+  function clearScope(scopeLevel, label) {
+    var tip = scopeLevel ? ('清空「' + label + '」的全部记录？') : '清空全部难度的所有记录？';
+    if (!window.confirm(tip + '\n这一步无法撤销。')) return;
+    if (!window.confirm('再确认一次：真的要清空吗？')) return;
+
+    api('/api/admin', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ key: pass, action: 'clear', level: scopeLevel })
+    }).then(function (r) {
+      if (r.body && r.body.ok) {
+        toast('已清空 ' + r.body.data.cleared + ' 条');
+        load();
+      } else {
+        toast((r.body && r.body.error) || '清空失败');
+      }
+    }).catch(function () { toast('网络错误'); });
+  }
+
+  function logout(msg) {
+    pass = '';
+    try { sessionStorage.removeItem(KEY_STORE); } catch (e) {}
+    $('panel').hidden = true;
+    $('loginCard').hidden = false;
+    $('passInput').value = '';
+    $('passInput').focus();
+    $('loginErr').textContent = msg || '';
+  }
+
+  /* ===== 登录 ===== */
+  $('loginForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var value = $('passInput').value.trim();
+    if (!value) { $('loginErr').textContent = '请先输入密码'; return; }
+
+    $('loginErr').textContent = '';
+    api('/api/admin?key=' + encodeURIComponent(value), { headers: { accept: 'application/json' } })
+      .then(function (r) {
+        if (r.body && r.body.ok) {
+          pass = value;
+          try { sessionStorage.setItem(KEY_STORE, pass); } catch (e) {}
+          showPanel();
+          return;
+        }
+        if (r.status === 401) { $('loginErr').textContent = '密码不正确'; return; }
+        if (!r.body) { $('loginErr').textContent = '接口没响应，确认已部署到 Cloudflare Pages'; return; }
+        $('loginErr').textContent = (r.body && r.body.error) || '登录失败';
+      })
+      .catch(function () {
+        $('loginErr').textContent = location.protocol === 'file:'
+          ? '本地双击打开没有后端接口，请在部署后的网址上使用'
+          : '请求失败，检查网络';
+      });
+  });
+
+  /* ===== 工具栏 ===== */
+  $('tabs').addEventListener('click', function (event) {
+    var btn = event.target.closest('.tab');
+    if (!btn) return;
+    level = btn.getAttribute('data-level') || '';
+    Array.prototype.forEach.call(this.children, function (t) {
+      t.setAttribute('aria-pressed', t === btn ? 'true' : 'false');
+    });
+    load();
+  });
+
+  $('reloadBtn').addEventListener('click', load);
+  $('clearLevelBtn').addEventListener('click', function () {
+    if (!level) { toast('先在上方选一个难度，再清空'); return; }
+    clearScope(level, LEVEL_NAME[level]);
+  });
+  $('clearAllBtn').addEventListener('click', function () { clearScope('', '全部'); });
+  $('logoutBtn').addEventListener('click', function () { logout(); });
+
+  /* 已在本会话登录过就直接进 */
+  (function boot() {
+    var saved = '';
+    try { saved = sessionStorage.getItem(KEY_STORE) || ''; } catch (e) {}
+    if (saved) {
+      pass = saved;
+      showPanel();
+    } else {
+      $('passInput').focus();
+    }
+  })();
+})();
+</script>
+</body>
+</html>

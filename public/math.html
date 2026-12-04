@@ -141,6 +141,15 @@
   .question.long{font-size:clamp(19px,4.6vw,34px);line-height:1.35}
   .question .op{color:var(--ink-3);padding:0 3px}
   .question .qmark{color:var(--accent)}
+  .question .qmath{display:block;width:100%;max-width:100%;min-width:0;overflow-wrap:break-word;word-break:break-word}
+
+  /* ===== 公式排版：浏览器原生 MathML ===== */
+  .qmath math,.math math{
+    font-family:"Cambria Math","Latin Modern Math","STIX Two Math","Latin Modern Roman",serif;
+    font-size:1.02em;line-height:1;margin:0 .1em;vertical-align:-.02em;
+  }
+  .qmath math{font-size:1.04em;margin:0 .14em}
+  .question .qmath math{color:inherit}
 
   .options{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:0 0 auto}
   @media (min-width:600px){.options{grid-template-columns:repeat(4,1fr);gap:10px}}
@@ -148,7 +157,7 @@
     appearance:none;cursor:pointer;position:relative;border:1px solid var(--line);background:var(--paper-2);
     border-radius:11px;padding:13px 6px;min-height:54px;
     font-family:var(--font-num);font-size:clamp(17px,4.8vw,23px);font-weight:700;color:var(--ink);
-    font-variant-numeric:tabular-nums;transition:.12s;
+    font-variant-numeric:tabular-nums;transition:.12s;text-align:center;
   }
   .opt kbd{position:absolute;top:4px;left:6px;font-family:var(--font-ui);font-size:9.5px;color:var(--ink-3)}
   .opt:hover:not(:disabled){border-color:var(--ink-3);background:var(--white)}
@@ -330,7 +339,7 @@
 
       <button type="button" class="start-btn" id="startBtn">开始挑战</button>
       <p class="foot-hint" id="startHint">每题 250 分 · 键盘 1–4 选答案</p>
-      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v2.1.0 · 单屏版 / 复活赛<br>更新于 2026-11-30 <br><a href="https://ybq.pages.dev">点击进入管理员界面</a> <br>© 2026 保留所有权利</p>
+      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v2.3.0 · 单屏版 / 复活赛<br>更新于 2026-12-04 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
     </section>
 
     <section class="view" id="viewPlay" hidden>
@@ -464,7 +473,7 @@
       <p>键盘 1 / 2 / 3 / 4（或 A / B / C / D）直接选答案；点「退出」放弃本轮，不计入排行榜。</p>
 
       <h3>版本</h3>
-      <p>心算挑战 v2.1.0 · 作者 新力 | 杨博骞 · 2026-11-21 更新：容错改为 4 / 5 / 6 / 8，题目按学段知识点出题，统一使用真实数学符号。</p>
+      <p>心算挑战 v2.3.0 · 作者 新力 | 杨博骞 · 2026-12-04 更新：题面与解析改用浏览器原生 MathML 排版（不再用 CSS 拼分数、根号），并保留排行榜管理后台与关于页。</p>
     </div>
   </div>
 </div>
@@ -547,6 +556,192 @@
     return String(n).split('').map(function (ch) { return SUP[ch] || ch; }).join('');
   }
   function frac(a, b) { return a + '⁄' + b; }   /* 真实分数斜线 U+2044 */
+
+  /* ============ 公式排版：浏览器原生 MathML ============ */
+  var SUP_MAP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−' };
+  var SUB_MAP = {
+    '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9',
+    'ₐ': 'a', 'ₑ': 'e', 'ₕ': 'h', 'ᵢ': 'i', 'ⱼ': 'j', 'ₖ': 'k', 'ₗ': 'l', 'ₘ': 'm', 'ₙ': 'n',
+    'ₒ': 'o', 'ₚ': 'p', 'ᵣ': 'r', 'ₛ': 's', 'ₜ': 't', 'ᵤ': 'u', 'ᵥ': 'v', 'ₓ': 'x'
+  };
+
+  function mapChars(str, map) {
+    return String(str).split('').map(function (ch) { return map[ch] !== undefined ? map[ch] : ch; }).join('');
+  }
+
+  function escHTML(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function wrapScripts(base, sub, sup) {
+    if (sub && sup) return '<msubsup>' + base + '<mn>' + sub + '</mn><mn>' + sup + '</mn></msubsup>';
+    if (sub) return '<msub>' + base + '<mn>' + sub + '</mn></msub>';
+    if (sup) return '<msup>' + base + '<mn>' + sup + '</mn></msup>';
+    return base;
+  }
+
+  /* 把一段纯公式文本转成 MathML 内容（不含 <math> 外壳） */
+  function mathML(src) {
+    var s = String(src);
+    var n = s.length;
+    var i = 0;
+    var out = '';
+
+    function isSupCh(c) { return SUP_MAP[c] !== undefined; }
+    function isSubCh(c) { return SUB_MAP[c] !== undefined; }
+    function readRun(pred, map) {
+      var t = '';
+      while (i < n && pred(s.charAt(i))) { t += map[s.charAt(i)]; i += 1; }
+      return t;
+    }
+
+    while (i < n) {
+      var rest = s.slice(i);
+      var m;
+
+      /* 二阶行列式 |a b; c d| */
+      m = /^\|([\d ]+?);([\d ]+?)\|/.exec(rest);
+      if (m) {
+        var cells = function (row) {
+          return row.trim().split(/\s+/).map(function (v) {
+            return '<mtd><mspace width="0.34em"></mspace><mn>' + v + '</mn><mspace width="0.34em"></mspace></mtd>';
+          }).join('');
+        };
+        out += '<mrow><mo lspace="0.16em" rspace="0.1em">|</mo><mtable rowspacing="0.2em"><mtr>' + cells(m[1]) + '</mtr><mtr>' + cells(m[2]) +
+          '</mtr></mtable><mo lspace="0.1em" rspace="0.16em">|</mo></mrow>';
+        i += m[0].length;
+        continue;
+      }
+
+      /* 定积分 ∫₀⁴ */
+      m = /^∫([₀-₉]+)([⁰-⁹]+)/.exec(rest);
+      if (m) {
+        out += '<msubsup><mo>∫</mo><mn>' + mapChars(m[1], SUB_MAP) + '</mn><mn>' + mapChars(m[2], SUP_MAP) + '</mn></msubsup>';
+        i += m[0].length;
+        continue;
+      }
+
+      /* 极限 lim x→3 */
+      m = /^lim\s*x→(\d+)/.exec(rest);
+      if (m) {
+        out += '<munder><mo>lim</mo><mrow><mi>x</mi><mo>→</mo><mn>' + m[1] + '</mn></mrow></munder>';
+        i += m[0].length;
+        continue;
+      }
+
+      /* 组合数 C(9,3) */
+      m = /^C\((\d+)\s*,\s*(\d+)\)/.exec(rest);
+      if (m) {
+        out += '<msubsup><mi>C</mi><mn>' + m[1] + '</mn><mn>' + m[2] + '</mn></msubsup>';
+        i += m[0].length;
+        continue;
+      }
+
+      /* 对数 log₂ */
+      m = /^(log|lg|ln)([₀-₉]+)/.exec(rest);
+      if (m) {
+        out += '<msub><mi>' + m[1] + '</mi><mn>' + mapChars(m[2], SUB_MAP) + '</mn></msub>';
+        i += m[0].length;
+        continue;
+      }
+
+      /* 分数 3⁄8 */
+      m = /^(\d+)⁄(\d+)/.exec(rest);
+      if (m) {
+        out += '<mfrac><mn>' + m[1] + '</mn><mn>' + m[2] + '</mn></mfrac>';
+        i += m[0].length;
+        continue;
+      }
+
+      /* 普通斜杠分数 4/3 */
+      m = /^(\d+)\/(\d+)(?![\d\/])/.exec(rest);
+      if (m) {
+        out += '<mfrac><mn>' + m[1] + '</mn><mn>' + m[2] + '</mn></mfrac>';
+        i += m[0].length;
+        continue;
+      }
+
+      /* 根号 √169 */
+      m = /^√\s*(\d+)/.exec(rest);
+      if (m) {
+        out += '<msqrt><mn>' + m[1] + '</mn></msqrt>';
+        i += m[0].length;
+        continue;
+      }
+
+      /* 数字串（可跟上标，如 2⁵） */
+      m = /^\d+/.exec(rest);
+      if (m) {
+        var numBase = '<mn>' + m[0] + '</mn>';
+        i += m[0].length;
+        out += wrapScripts(numBase, readRun(isSubCh, SUB_MAP), readRun(isSupCh, SUP_MAP));
+        continue;
+      }
+
+      /* 字母（后面可能跟上下标） */
+      m = /^[a-zA-Z]/.exec(rest);
+      if (m) {
+        var base = '<mi>' + m[0] + '</mi>';
+        i += 1;
+        var sub = readRun(isSubCh, SUB_MAP);
+        var supv = readRun(isSupCh, SUP_MAP);
+        out += wrapScripts(base, sub, supv);
+        continue;
+      }
+
+      /* 单独的上下标字符 */
+      if (isSubCh(s.charAt(i))) {
+        out += '<msub><mrow></mrow><mn>' + readRun(isSubCh, SUB_MAP) + '</mn></msub>';
+        continue;
+      }
+      if (isSupCh(s.charAt(i))) {
+        out += '<msup><mrow></mrow><mn>' + readRun(isSupCh, SUP_MAP) + '</mn></msup>';
+        continue;
+      }
+
+      /* 空格 */
+      if (s.charAt(i) === ' ') {
+        out += '<mspace width="0.16em"></mspace>';
+        i += 1;
+        continue;
+      }
+
+      /* 其他符号 */
+      var ch = s.charAt(i);
+      if ('()[]|'.indexOf(ch) >= 0) {
+        i += 1;
+        out += wrapScripts('<mo stretchy="false">' + ch + '</mo>', readRun(isSubCh, SUB_MAP), readRun(isSupCh, SUP_MAP));
+        continue;
+      }
+      out += '<mo>' + escHTML(ch) + '</mo>';
+      i += 1;
+    }
+
+    return out;
+  }
+
+  var ZH_CHARS = '\u4e00-\u9fff\u3000-\u303f\uff01-\uff5e\u2018\u2019\u201c\u201d';
+  var ZH_SPLIT = new RegExp('([' + ZH_CHARS + ']+)');
+  var ZH_ONLY = new RegExp('^[' + ZH_CHARS + ']+$');
+
+  /* 文本 → HTML：中文原样，公式段包成 <math> */
+  function fmt(raw) {
+    var s = String(raw === undefined || raw === null ? '' : raw);
+    var parts = s.split(ZH_SPLIT);
+    var html = '';
+
+    parts.forEach(function (p) {
+      if (!p) return;
+      if (ZH_ONLY.test(p)) { html += escHTML(p); return; }
+      if (!p.trim()) { html += ' '; return; }
+      /* 保留原文中公式段前后的空格，中文与数字之间不至于贴死 */
+      var lead = /^\s/.test(p) ? ' ' : '';
+      var trail = /\s$/.test(p) ? ' ' : '';
+      html += lead + '<math>' + mathML(p.trim()) + '</math>' + trail;
+    });
+
+    return html;
+  }
 
   /* ============ 出题：每题自带知识点与解析步骤 ============ */
   function makeQuestion(level) {
@@ -891,20 +1086,12 @@
     $('qIndex').textContent = String(state.index);
     $('qCorrect').textContent = String(state.correct);
 
-    var frag = document.createDocumentFragment();
-    q.text.split(' ').forEach(function (part, i) {
-      if (i > 0) frag.appendChild(document.createTextNode(' '));
-      if (part === '+' || part === '−' || part === '×' || part === '÷') frag.appendChild(el('span', 'op', part));
-      else frag.appendChild(document.createTextNode(part));
-    });
-    frag.appendChild(el('span', 'qmark', ' = ?'));
     var box = $('questionText');
-    box.textContent = '';
-    box.className = 'question';
+    box.innerHTML = '<span class="qmath math">' + fmt(q.text) + '</span><span class="qmark"> = ?</span>';
     var len = q.text.length;
+    box.className = 'question';
     if (len > 18) box.className = 'question long';
     else if (len > 11) box.className = 'question mid';
-    box.appendChild(frag);
 
     var wrap = $('options');
     wrap.textContent = '';
@@ -1027,7 +1214,7 @@
     $('reviveFeedback').className = 'feedback';
 
     var qBox = $('reviveQuestion');
-    qBox.textContent = item.q;
+    qBox.innerHTML = '<span class="qmath math">' + fmt(item.q) + '</span>';
 
     var wrap = $('reviveOptions');
     wrap.textContent = '';
@@ -1037,7 +1224,10 @@
       btn.className = 'opt';
       btn.setAttribute('data-value', opt);
       btn.appendChild(el('kbd', '', String(i + 1)));
-      btn.appendChild(document.createTextNode(opt));
+      var optTxt = document.createElement('span');
+      optTxt.className = 'math';
+      optTxt.innerHTML = fmt(opt);
+      btn.appendChild(optTxt);
       btn.addEventListener('click', function () { revivePick(opt, btn); });
       wrap.appendChild(btn);
     });
@@ -1286,13 +1476,17 @@
     state.wrongList.forEach(function (w) {
       var li = el('li', 'wrong-item');
       var line1 = el('div', 'line1');
-      line1.appendChild(el('span', 'q', w.text + ' = ?'));
+      var qNode = el('span', 'q math');
+      qNode.innerHTML = fmt(w.text) + ' <span class="qmark">= ?</span>';
+      line1.appendChild(qNode);
       line1.appendChild(el('span', 'ans', '答案 ' + w.answer));
       li.appendChild(line1);
       li.appendChild(el('div', 'you', w.timeout ? '超时未作答' : '你选了 ' + w.chosen));
-      var steps = el('div', 'steps');
+      var steps = el('div', 'steps math');
       steps.appendChild(el('b', '', '怎么算：'));
-      steps.appendChild(document.createTextNode(w.steps));
+      var stepsTxt = document.createElement('span');
+      stepsTxt.innerHTML = fmt(w.steps);
+      steps.appendChild(stepsTxt);
       li.appendChild(steps);
       listBox.appendChild(li);
     });

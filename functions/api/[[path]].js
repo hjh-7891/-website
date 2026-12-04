@@ -5,14 +5,18 @@
  *   GET  /api/rank   取云端排行榜（按昵称累计积分排序）
  *   POST /api/score  提交一轮成绩，返回最新榜单与本局名次
  *   GET  /api/health 自检（KV 是否绑定成功）
+ *   GET  /api/admin?key=密码&level=xxx   管理员：读原始成绩记录
+ *   POST /api/admin  {key, action:'delete'|'clear', name, ts, level}  管理员：删一条 / 清空
  *
  * 依赖：Pages 项目里绑定一个 KV 命名空间，变量名必须是 RANK（代码读 env.RANK）。
+ * 管理员密码读 env.ADMIN_PASS，没配就退回默认值 7891。
  * 存储：单 key `rounds` 存整个成绩数组（最多保留最近 600 轮），结构 [{name,score,correct,total,maxCombo,level,ts}]
  */
 
 const KEY = 'rounds';
 const MAX_ROUNDS = 600;
 const MAX_NAME = 12;
+const DEFAULT_ADMIN_PASS = '7891';
 /* 每答对一题固定得分：250 分基准 × 类型比例 80% / 100% / 130% / 170% */
 const LEVEL_VALUE = { primary: 200, junior: 250, senior: 325, university: 425 };
 const LEVELS = ['primary', 'junior', 'senior', 'university'];
@@ -90,6 +94,23 @@ function aggregate(rounds, level) {
 function rankOf(list, name) {
   const index = list.findIndex((item) => item.name === name);
   return index < 0 ? 0 : index + 1;
+}
+
+function adminPass(env) {
+  return String(env.ADMIN_PASS || DEFAULT_ADMIN_PASS);
+}
+
+function checkAdmin(env, key) {
+  return String(key === undefined || key === null ? '' : key) === adminPass(env);
+}
+
+/* 原始记录列表：按时间倒序，带序号方便前端定位 */
+function rawList(rounds, level) {
+  const list = rounds
+    .map((r, i) => Object.assign({}, r, { i: i }))
+    .filter((r) => (level ? r.level === level : true))
+    .sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
+  return list;
 }
 
 export async function onRequest(context) {
@@ -174,6 +195,54 @@ export async function onRequest(context) {
 
       const list = aggregate(trimmed, level).slice(0, 20);
       return ok({ rank: rankOf(list, name), level: level, list: list, saved: true });
+    }
+
+    if (path === '/api/admin') {
+      if (request.method === 'GET') {
+        if (!checkAdmin(env, url.searchParams.get('key'))) return fail('管理员密码不正确', 401);
+        const level = url.searchParams.get('level') || '';
+        if (level && LEVELS.indexOf(level) < 0) return fail('未知难度类型', 400);
+        const rounds = await readRounds(env);
+        return ok({
+          level: level || 'all',
+          total: rounds.length,
+          list: rawList(rounds, level)
+        });
+      }
+
+      if (request.method !== 'POST') return fail('请用 GET 或 POST 访问管理接口', 405);
+
+      let body = null;
+      try {
+        body = await request.json();
+      } catch (err) {
+        return fail('请求体不是合法 JSON', 400);
+      }
+
+      if (!checkAdmin(env, body && body.key)) return fail('管理员密码不正确', 401);
+
+      const action = String((body && body.action) || '');
+      const rounds = await readRounds(env);
+
+      if (action === 'delete') {
+        const name = safeString(body && body.name, MAX_NAME);
+        const ts = String((body && body.ts) || '');
+        const target = rounds.findIndex((r) => r && r.name === name && String(r.ts) === ts);
+        if (target < 0) return fail('没有找到这条记录，可能已被删掉', 404);
+        const removed = rounds.splice(target, 1)[0];
+        await writeRounds(env, rounds);
+        return ok({ deleted: removed, left: rounds.length });
+      }
+
+      if (action === 'clear') {
+        const level = String((body && body.level) || '');
+        if (level && LEVELS.indexOf(level) < 0) return fail('未知难度类型', 400);
+        const kept = level ? rounds.filter((r) => !r || r.level !== level) : [];
+        await writeRounds(env, kept);
+        return ok({ cleared: rounds.length - kept.length, left: kept.length });
+      }
+
+      return fail('未知操作：' + (action || '(空)'), 400);
     }
 
     return fail('接口不存在', 404);
