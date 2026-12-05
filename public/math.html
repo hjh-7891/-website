@@ -221,6 +221,8 @@
   .rank-list .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rank-list .nm i{font-style:normal;font-weight:400;font-size:10.5px;color:var(--ink-3);margin-left:5px}
   .rank-list .nm i.warn{color:#c8801c;font-size:11px;cursor:help}
+  .ac-line{margin:2px 0 0;font-size:11.5px;color:var(--ink-3)}
+  .ac-line.bad{color:#c8801c}
   .rank-list .sc{font-family:var(--font-num);font-weight:700}
   .rank-list .sc small{font-weight:400;font-size:10.5px;color:var(--ink-3);margin-left:1px}
   .rank-list .ver{
@@ -232,6 +234,19 @@
   .rank-list .ver.none{color:var(--ink-3);background:none;border-style:dashed}
   .rank-list li.empty{display:block;grid-template-columns:none;padding:16px 10px;background:none !important;box-shadow:none !important}
   .empty{font-size:12.5px;color:var(--ink-3);padding:14px 2px;line-height:1.7;text-align:center}
+
+  /* 作弊公示 */
+  .ban-list{list-style:none;margin:0;padding:0}
+  .ban-list li{padding:8px 6px;border-radius:7px}
+  .ban-list li:nth-child(odd){background:var(--paper-2)}
+  .ban-list .bl-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline}
+  .ban-list .bl-name{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ban-list .bl-name i{font-style:normal;font-weight:400;font-size:10px;color:var(--ink-3);margin-left:5px;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+  .ban-list .bl-tag{font-size:10.5px;color:#a8322c;border:1px solid rgba(168,50,44,.35);background:rgba(168,50,44,.07);border-radius:5px;padding:1px 5px;white-space:nowrap}
+  .ban-list .bl-tag.done{color:var(--ink-3);border-color:var(--line);background:none}
+  .ban-list .bl-time{margin-top:3px;font-size:11px;color:var(--ink-3);line-height:1.65;font-family:var(--font-num)}
+  .ban-list .bl-time b{font-family:inherit;font-weight:600;color:var(--ink-2)}
+  .ban-note{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line)}
 
   .score-head{text-align:center;padding:4px 0 2px}
   .score-head .label{font-size:11.5px;color:var(--ink-3);letter-spacing:1px}
@@ -317,6 +332,7 @@
     <div class="bar-actions">
       <span class="mode-chip" id="modeChip">本机榜</span>
       <button type="button" class="mini-btn" id="rankBtn">排行榜</button>
+      <button type="button" class="mini-btn" id="banBtn">作弊名单</button>
       <button type="button" class="mini-btn" id="helpBtn">规则</button>
       <button type="button" class="mini-btn" id="quitBtn" hidden>退出</button>
     </div>
@@ -357,7 +373,7 @@
 
       <button type="button" class="start-btn" id="startBtn">开始挑战</button>
       <p class="foot-hint" id="startHint">每题 250 分 · 键盘 1–4 选答案 · 打完后取名上榜</p>
-      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v2.6.0 · 单屏版 / 复活赛<br>更新于 2026-12-05 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
+      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v2.8.0 · 单屏版 / 复活赛<br>更新于 2026-12-05 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
     </section>
 
     <section class="view" id="viewPlay" hidden>
@@ -405,7 +421,26 @@
       <ol class="rank-list" id="rankList"></ol>
     </div>
     <div class="modal-foot">
+      <button type="button" class="mini-btn" id="rankBansBtn">作弊名单</button>
       <button type="button" class="mini-btn" id="rankBackBtn">返回上级</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="bansModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="bansTitle">
+    <div class="modal-head">
+      <h2 id="bansTitle">作弊名单</h2>
+      <button type="button" class="x" id="bansCloseX" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-sub" id="bansSub">被反作弊拦下并封禁的玩家，按封禁时间从新到旧排列</p>
+      <ul class="ban-list" id="banList"></ul>
+      <p class="ban-note">封禁依据由服务端判定：开局凭证缺失、答题轨迹矛盾、速度或频率异常、错题超额，累计违规会自动进入这份名单。IP 只显示网段，不公开完整地址；到期自动解除，也可由管理员提前解封。</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="mini-btn" id="bansReloadBtn">刷新</button>
+      <button type="button" class="mini-btn" id="bansBackBtn">返回上级</button>
     </div>
   </div>
 </div>
@@ -429,6 +464,7 @@
         <button type="button" class="mini-btn primary" id="saveBtn">保存成绩</button>
         <span class="field-hint" id="saveNameHint">打完再取名，随时可以改；留空按「匿名」记</span>
       </div>
+      <p class="field-hint ac-line" id="acLine"></p>
       <div class="stats">
         <div><span>答对</span><b id="finalCorrect">0</b></div>
         <div><span>总题数</span><b id="finalTotal">0</b></div>
@@ -500,19 +536,19 @@
       <p>开局不用取名，点「开始挑战」直接开打；一局结束后在结算页填昵称、点「保存成绩」才上榜，名字随时能改。四个难度分开排，每行右侧标注这条成绩打出的版本。榜单按<b>版本从高到低</b>排：高版本的成绩默认排在前面，同一版本内再比最高单局、局数、最长连对。绿色版本号是当前版本，灰色是旧版本，虚线框「旧版」是没有版本信息的老记录。连上服务器就是跨设备榜，连不上自动退回本机记录。</p>
 
       <h3>反作弊</h3>
-      <p>每局开打时会向服务器领一张带签名的开局凭证，结算时连本局用时一起上交：答题速度快到不像人（平均每题不到 0.45 秒）、错题数超过该难度上限（含复活赛最多补回的 2 份）、或者同一 IP / 同一昵称短时间狂刷，成绩会被服务器直接拒收。脚本绕过页面直接调接口提交，会因为时间对不上或没有凭证被拦下；漏网的会被打上 ⚠ 标记，榜单上仍然可见但一眼能看出可疑。</p>
+      <p>开打时向服务器领一张带签名的开局凭证，每答一题记下用时与对错，结算时一起上交。服务器会核六件事：<b>封禁名单</b>（昵称或 IP 被管理员封了就收 403）、<b>数值规则</b>（平均每题快于 0.45 秒、错题数超过该档额度加复活赛 2 份、单局超过 500 题）、<b>提交频率</b>（同一 IP 每分钟 6 次、每小时 40 次，同一昵称每小时 10 次）、<b>开局凭证</b>（验签、比对用时、同一局只能交一次）、<b>答题轨迹</b>（轨迹总时长与上报用时对不上、答对数与轨迹矛盾、中位反应时间不到 260 毫秒，都会被判为机器）、<b>信誉档案</b>（屡次违规的昵称会被持续标记）。绕过页面直接调接口的提交会因为时间对不上或没有凭证被拦下；漏网的会在榜单上显示 ⚠，鼠标悬停能看到具体原因。</p>
 
       <h3>操作</h3>
       <p>键盘 1 / 2 / 3 / 4（或 A / B / C / D）直接选答案；点「退出」放弃本轮，不计入排行榜。</p>
 
       <h3>版本</h3>
-      <p>心算挑战 v2.6.0 · 作者 新力 | 杨博骞 · 2026-12-05 更新：新增反作弊插件（开局凭证 + 速度/额度/频率校验）；结算页加「回首页」、排行榜加「返回上级」；排行榜增加「版本」列，按版本从高到低排——高版本的成绩默认在前，绿色为当前版本，同版本再比最高分。开局不要求取名，打完在结算页填昵称并保存成绩，「再来一轮」沿用刚填的名字。题库按 26 个知识点独立出题并标注考点，复活赛考本轮错题考点，公式用浏览器原生 MathML 排版。</p>
+      <p>心算挑战 v2.8.0 · 作者 新力 | 杨博骞 · 2026-12-05 更新：游戏页新增「作弊名单」公示（姓名、封禁起始、时长、解封时间）；结算页加「回首页」、排行榜加「返回上级」；排行榜增加「版本」列，按版本从高到低排——高版本的成绩默认在前，绿色为当前版本，同版本再比最高分。开局不要求取名，打完在结算页填昵称并保存成绩，「再来一轮」沿用刚填的名字。题库按 26 个知识点独立出题并标注考点，复活赛考本轮错题考点，公式用浏览器原生 MathML 排版。</p>
     </div>
   </div>
 </div>
 
 <!-- 反作弊插件：开局领签名凭证、结算带上用时；判定全在 functions/_guard/anti-cheat.js -->
-<script src="anti-cheat.js?v=2.6.0"></script>
+<script src="anti-cheat.js?v=2.8.0"></script>
 <script>
 (function () {
   'use strict';
@@ -567,7 +603,7 @@
   var memoryRounds = [];
   var rankTab = 'junior';
   /* 上传成绩时一并带上的版本号：排行榜按版本从高到低排，高版本在前 */
-  var APP_VER = '2.6.0';
+  var APP_VER = '2.8.0';
 
   function verParts(v) {
     return String(v || '').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
@@ -1302,7 +1338,7 @@
   function openModal(id) { $(id).hidden = false; }
   function closeModal(id) { $(id).hidden = true; }
   function closeAll() {
-    ['rankModal', 'resultModal', 'helpModal', 'reviveModal'].forEach(function (id) { $(id).hidden = true; });
+    ['rankModal', 'bansModal', 'resultModal', 'helpModal', 'reviveModal'].forEach(function (id) { $(id).hidden = true; });
     stopReviveTimer();
   }
 
@@ -1342,6 +1378,8 @@
     $('feedback').className = 'feedback';
     pulse(box, 'enter');
     startTimer();
+    /* 反作弊：这道题从此刻开始计时 */
+    if (window.AntiCheat) window.AntiCheat.markQuestion();
   }
 
   function pick(value, btn) {
@@ -1357,6 +1395,8 @@
   function settle(isRight, chosen, chosenBtn) {
     state.answered = true;
     stopTimer();
+    /* 反作弊：记下这道题的用时与对错 */
+    if (window.AntiCheat) window.AntiCheat.tick(isRight);
     var q = state.question;
     var info = levelInfo(state.level);
     state.total += 1;
@@ -1628,7 +1668,7 @@
     /* 反作弊插件：带上开局凭证与本局用时；插件没加载就退回裸提交（会被标记可疑） */
     var guard = window.AntiCheat
       ? window.AntiCheat.fields(state.level, state.elapsed)
-      : Promise.resolve({ ticket: '', elapsed: state.elapsed });
+      : Promise.resolve({ ticket: '', elapsed: state.elapsed, trace: [] });
     return guard.then(function (ac) {
       return fetchJson('/api/score', {
         method: 'POST',
@@ -1636,7 +1676,7 @@
         body: JSON.stringify({
           name: state.name, level: state.level, score: state.score,
           correct: state.correct, total: state.total, maxCombo: state.maxStreak,
-          version: APP_VER, elapsed: ac.elapsed, ticket: ac.ticket
+          version: APP_VER, elapsed: ac.elapsed, ticket: ac.ticket, trace: ac.trace
         })
       }, 8000);
     }).then(function (r) {
@@ -1689,7 +1729,14 @@
       var nm = el('span', 'nm', item.name);
       if (item.flagged) {
         var warn = el('i', 'warn', '⚠');
-        warn.title = '这条成绩没带开局凭证，可能是脚本提交的';
+        var why = Object.keys(item.flags || {});
+        warn.title = '这条成绩没通过校验：' + (why.length ? why.map(function (f) {
+          return f === 'no-ticket' ? '没带开局凭证'
+            : f === 'no-trace' ? '没有答题轨迹'
+            : f === 'robotic' ? '答题节奏像脚本'
+            : f === 'repeat-offender' ? '多次违规'
+            : f;
+        }).join('、') : '可疑');
         nm.appendChild(warn);
       }
       if (Number(item.rounds) > 1) nm.appendChild(el('i', '', item.rounds + ' 局'));
@@ -1726,6 +1773,102 @@
     if (back === 'result') openModal('resultModal');
   }
 
+  /* ============ 作弊公示（公开只读，不显示 IP 全址） ============ */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function fmtTime(ms) {
+    if (!ms) return '—';
+    var d = new Date(ms);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate())
+      + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function fmtSpan(ms) {
+    if (!ms || ms <= 0) return '永久';
+    var min = Math.round(ms / 60000);
+    if (min < 60) return min + ' 分钟';
+    var hour = Math.round(min / 60);
+    if (hour < 24) return hour + ' 小时';
+    var day = Math.round(hour / 24 * 10) / 10;
+    return day + ' 天';
+  }
+
+  var bansFrom = 'page';
+
+  function renderBans(list) {
+    var target = $('banList');
+    target.textContent = '';
+    var now = Date.now();
+    if (!list || !list.length) {
+      target.appendChild(el('li', 'empty', '名单是空的，目前没有人在封禁中。'));
+      return;
+    }
+    $('bansSub').textContent = '共 ' + list.length + ' 条在封禁中 · 按封禁时间从新到旧 · 当前 ' + fmtTime(now);
+    list.forEach(function (b) {
+      var li = el('li', '');
+      var top = el('div', 'bl-top');
+      var nm = el('span', 'bl-name', b.name || '（未命名）');
+      if (b.kind === 'ip') nm.appendChild(el('i', '', 'IP 网段'));
+      top.appendChild(nm);
+      var expired = b.until && b.until <= now;
+      top.appendChild(el('span', 'bl-tag' + (expired ? ' done' : ''), expired ? '已到期' : (b.permanent ? '永久封禁' : '封禁中')));
+      li.appendChild(top);
+      var t = el('div', 'bl-time');
+      t.innerHTML = '';
+      t.appendChild(document.createTextNode('起始 '));
+      t.appendChild(el('b', '', fmtTime(b.since)));
+      t.appendChild(document.createTextNode(' · 封禁 ' + fmtSpan(b.duration)));
+      t.appendChild(document.createTextNode(' · '));
+      t.appendChild(document.createTextNode(b.permanent ? '解封 ' : '解封 '));
+      t.appendChild(el('b', '', b.permanent ? '不设期限' : fmtTime(b.until)));
+      if (b.until && !expired) {
+        t.appendChild(document.createTextNode('（剩 ' + fmtSpan(b.until - now) + '）'));
+      }
+      li.appendChild(t);
+      target.appendChild(li);
+    });
+  }
+
+  function loadBans() {
+    var target = $('banList');
+    target.textContent = '';
+    target.appendChild(el('li', 'empty', '正在取封禁名单…'));
+    if (!apiAvailable()) {
+      target.textContent = '';
+      target.appendChild(el('li', 'empty', '本机打开时拿不到云端名单，部署到服务器后才有数据。'));
+      return Promise.resolve(null);
+    }
+    return fetchJson('/api/bans', { headers: { accept: 'application/json' } }, 6000)
+      .then(function (r) {
+        if (!r.ok || !r.body || !r.body.ok || !Array.isArray(r.body.data.list)) {
+          target.textContent = '';
+          target.appendChild(el('li', 'empty', '名单暂时取不到，稍后再点「刷新」试试。'));
+          return null;
+        }
+        renderBans(r.body.data.list);
+        return r.body.data.list;
+      })
+      .catch(function () {
+        target.textContent = '';
+        target.appendChild(el('li', 'empty', '网络没响应，稍后再点「刷新」试试。'));
+        return null;
+      });
+  }
+
+  function openBans(from) {
+    bansFrom = from || 'page';
+    openModal('bansModal');
+    loadBans();
+  }
+
+  function exitBans() {
+    closeModal('bansModal');
+    var back = bansFrom;
+    bansFrom = 'page';
+    if (back === 'result') openModal('resultModal');
+    else if (back === 'rank') openModal('rankModal');
+  }
+
   /* ============ 结算 ============ */
   function finishRound() {
     stopTimer();
@@ -1751,6 +1894,18 @@
       : '打完再取名，随时可以改；留空按「匿名」记';
     $('saveBtn').disabled = false;
     $('saveBtn').textContent = '保存成绩';
+
+    /* 反作弊状态：这一局的轨迹和凭证是否齐 */
+    var acLine = $('acLine');
+    if (window.AntiCheat) {
+      var hasT = window.AntiCheat.hasTicket();
+      acLine.className = 'field-hint ac-line' + (hasT ? '' : ' bad');
+      acLine.textContent = '反作弊：记录 ' + window.AntiCheat.traceLength() + ' 题轨迹 · '
+        + (hasT ? '开局凭证已就绪，成绩可正常上榜' : '凭证暂时没拿到，成绩仍可保存但会被标记为可疑');
+    } else {
+      acLine.className = 'field-hint ac-line bad';
+      acLine.textContent = '反作弊插件未加载，成绩会被标记为可疑';
+    }
 
     var listBox = $('wrongList');
     listBox.textContent = '';
@@ -1884,6 +2039,14 @@
   $('resultRankBtn').addEventListener('click', function () { closeModal('resultModal'); openRank(state.level, 'result'); });
   $('rankBackBtn').addEventListener('click', exitRank);
   $('rankCloseX').addEventListener('click', exitRank);
+  $('banBtn').addEventListener('click', function () { openBans('page'); });
+  $('rankBansBtn').addEventListener('click', function () {
+    closeModal('rankModal');
+    openBans('rank');
+  });
+  $('bansReloadBtn').addEventListener('click', loadBans);
+  $('bansBackBtn').addEventListener('click', exitBans);
+  $('bansCloseX').addEventListener('click', exitBans);
   $('homeBtn').addEventListener('click', function () {
     var typed = $('saveName').value.replace(/\s+/g, ' ').trim().slice(0, 12);
     if (typed) {
@@ -1943,6 +2106,9 @@
   $('rankModal').addEventListener('click', function (event) {
     if (event.target === this) exitRank();
   });
+  $('bansModal').addEventListener('click', function (event) {
+    if (event.target === this) exitBans();
+  });
 
   document.addEventListener('keydown', function (event) {
     var map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
@@ -1959,7 +2125,7 @@
       return;
     }
 
-    var playing = !$('viewPlay').hidden && $('rankModal').hidden && $('resultModal').hidden && $('helpModal').hidden;
+    var playing = !$('viewPlay').hidden && $('rankModal').hidden && $('resultModal').hidden && $('helpModal').hidden && $('bansModal').hidden;
     if (playing && !state.answered && Object.prototype.hasOwnProperty.call(map, key)) {
       event.preventDefault();
       var btn = $('options').children[map[key]];
@@ -1969,6 +2135,7 @@
     if (event.key === 'Escape') {
       /* 排行榜开着就当作「返回上一级」，别直接关到题目界面 */
       if (!$('rankModal').hidden) exitRank();
+      else if (!$('bansModal').hidden) exitBans();
       else closeAll();
     }
   });

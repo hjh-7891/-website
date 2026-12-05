@@ -80,6 +80,23 @@
   }
   .tab[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff8ee}
   .tools{display:flex;gap:8px;flex-wrap:wrap}
+
+  /* 视图切换：成绩 / 封禁 / 日志 */
+  .viewtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .viewtabs .vt{
+    height:34px;padding:0 14px;border-radius:9px;cursor:pointer;
+    border:1px solid var(--line);background:var(--paper-2);color:var(--ink-2);
+    font-family:var(--font-ui);font-size:12.5px;font-weight:600;
+  }
+  .viewtabs .vt[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .viewtabs .vt i{font-style:normal;font-size:11px;opacity:.75;margin-left:4px}
+  .banform{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:12px;border:1px dashed var(--line);border-radius:10px;background:rgba(243,236,224,.5)}
+  .banform select,.banform input{
+    height:34px;border-radius:8px;border:1px solid var(--line);background:var(--paper);
+    padding:0 10px;font-family:var(--font-ui);font-size:12.5px;color:var(--ink);
+  }
+  .banform input{flex:1 1 140px;min-width:0}
+  .tag-flag{display:inline-block;padding:1px 6px;border-radius:5px;background:rgba(200,128,28,.13);color:#a96a12;font-size:11px;margin-left:4px}
   .stat{margin:14px 0 6px;font-size:12px;color:var(--ink-3)}
   .stat b{color:var(--ink);font-family:var(--font-num);font-size:13.5px}
 
@@ -150,6 +167,13 @@
     </header>
 
     <div class="card">
+      <div class="viewtabs" id="viewTabs" role="tablist" aria-label="面板视图">
+        <button class="vt" type="button" data-view="scores" aria-pressed="true">成绩记录</button>
+        <button class="vt" type="button" data-view="bans" aria-pressed="false">封禁名单 <i id="banCount">0</i></button>
+        <button class="vt" type="button" data-view="audit" aria-pressed="false">拦截日志</button>
+      </div>
+
+      <div id="viewScores">
       <div class="bar">
         <div class="tabs" id="tabs" role="group" aria-label="按难度筛选">
           <button class="tab" type="button" data-level="" aria-pressed="true">全部</button>
@@ -184,10 +208,59 @@
       <p class="hint">
         删除是直接从云端 KV 里移除那一条，无法撤销。清空只影响云端记录；别人浏览器里的本机榜不受影响。
       </p>
+      </div>
+
+      <div id="viewBans" hidden>
+        <div class="banform">
+          <select id="banType" aria-label="封禁类型">
+            <option value="name">昵称</option>
+            <option value="ip">IP</option>
+          </select>
+          <input id="banValue" type="text" placeholder="要封的昵称，或 IP 地址" autocomplete="off">
+          <input id="banReason" type="text" placeholder="原因（可空）" autocomplete="off">
+          <select id="banTtl" aria-label="封禁时长">
+            <option value="0">永久</option>
+            <option value="3600">1 小时</option>
+            <option value="86400">1 天</option>
+            <option value="604800">7 天</option>
+          </select>
+          <button class="btn btn-sm btn-danger" type="button" id="banBtn">加入黑名单</button>
+          <button class="btn btn-sm" type="button" id="banSusBtn">封禁所有可疑昵称</button>
+        </div>
+        <div class="tbl-wrap">
+          <table id="banTbl" hidden>
+            <thead>
+              <tr><th>类型</th><th>名称 / IP</th><th>原因</th><th>到期</th><th>加入时间</th><th></th></tr>
+            </thead>
+            <tbody id="banBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="banEmpty" hidden>黑名单是空的</div>
+        <p class="hint">封禁在提交成绩时生效：命中昵称或 IP 会返回 403，成绩不入榜。IP 段在 Cloudflare 后面取的是 <code>cf-connecting-ip</code>。</p>
+      </div>
+
+      <div id="viewAudit" hidden>
+        <div class="bar" style="justify-content:flex-end">
+          <div class="tools">
+            <button class="btn btn-sm" type="button" id="auditReload">刷新</button>
+            <button class="btn btn-sm btn-danger" type="button" id="auditClear">清空日志</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table id="auditTbl" hidden>
+            <thead>
+              <tr><th>时间</th><th>昵称</th><th>IP</th><th>难度</th><th>类型</th><th>原因</th><th>提交值</th></tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="auditEmpty" hidden>还没有拦截记录</div>
+        <p class="hint">只保留最近 200 条。类型：ban 封禁命中 / rate 频率 / quota 错题超额 / speed 速度异常 / ticket 凭证问题 / trace 轨迹矛盾 / replay 重复提交。</p>
+      </div>
     </div>
 
     <div class="foot">
-      <span>作者 新力 | 杨博骞 · v2.6.0 · <span>© 2026 保留所有权利</span></span>
+      <span>作者 新力 | 杨博骞 · v2.8.0 · <span>© 2026 保留所有权利</span></span>
       <a href="index.html">返回首页</a>
     </div>
   </section>
@@ -206,6 +279,7 @@
 
   var pass = '';
   var level = '';
+  var view = 'scores';
 
   function toast(msg) {
     var t = $('toast');
@@ -350,6 +424,28 @@
         }).catch(function () { del.disabled = false; toast('网络错误'); });
       });
       tdAct.appendChild(del);
+
+      /* 可疑记录旁边直接给个封禁入口 */
+      if (item.flag) {
+        var banBtn = document.createElement('button');
+        banBtn.className = 'btn btn-sm';
+        banBtn.type = 'button';
+        banBtn.textContent = '封禁';
+        banBtn.style.marginLeft = '6px';
+        banBtn.addEventListener('click', function () {
+          if (!window.confirm('把「' + (item.name || '') + '」加入黑名单？')) return;
+          api('/api/admin', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ key: pass, action: 'ban', type: 'name', value: item.name, reason: '榜单可疑成绩', ttl: 0 })
+          }).then(function (r) {
+            if (r.body && r.body.ok) { toast('已封禁「' + item.name + '」'); loadBans(); }
+            else toast((r.body && r.body.error) || '封禁失败');
+          }).catch(function () { toast('网络错误'); });
+        });
+        tdAct.appendChild(banBtn);
+      }
+
       tr.appendChild(tdAct);
 
       body.appendChild(tr);
@@ -373,6 +469,139 @@
         toast((r.body && r.body.error) || '清空失败');
       }
     }).catch(function () { toast('网络错误'); });
+  }
+
+  /* ===== 视图切换与反作弊面板 ===== */
+
+  function switchView(v) {
+    view = v;
+    ['scores', 'bans', 'audit'].forEach(function (k) {
+      $('view' + k.charAt(0).toUpperCase() + k.slice(1)).hidden = (k !== v);
+    });
+    Array.prototype.forEach.call($('viewTabs').children, function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === v ? 'true' : 'false');
+    });
+    if (v === 'scores') load();
+    if (v === 'bans') loadBans();
+    if (v === 'audit') loadAudit();
+  }
+
+  function loadBans() {
+    api('/api/admin?view=bans&key=' + encodeURIComponent(pass), { headers: { accept: 'application/json' } })
+      .then(function (r) {
+        if (!r.body || !r.body.ok) { toast((r.body && r.body.error) || '读取黑名单失败'); return; }
+        renderBans(r.body.data.list || []);
+      }).catch(function () { toast('网络错误'); });
+  }
+
+  function renderBans(list) {
+    $('banCount').textContent = String(list.length);
+    var body = $('banBody');
+    body.textContent = '';
+
+    if (!list.length) {
+      $('banTbl').hidden = true;
+      $('banEmpty').hidden = false;
+      $('banEmpty').textContent = '黑名单是空的';
+      return;
+    }
+    $('banTbl').hidden = false;
+    $('banEmpty').hidden = true;
+
+    list.forEach(function (b) {
+      var tr = document.createElement('tr');
+
+      var t1 = document.createElement('td');
+      t1.textContent = b.type === 'name' ? '昵称' : 'IP';
+      tr.appendChild(t1);
+
+      var t2 = document.createElement('td');
+      t2.textContent = b.label || b.value;
+      tr.appendChild(t2);
+
+      var t3 = document.createElement('td');
+      t3.textContent = b.reason || '—';
+      tr.appendChild(t3);
+
+      var t4 = document.createElement('td');
+      t4.className = 'num';
+      t4.textContent = b.until ? fmtTime(new Date(b.until).toISOString()) : '永久';
+      tr.appendChild(t4);
+
+      var t5 = document.createElement('td');
+      t5.className = 'num';
+      t5.textContent = fmtTime(b.ts);
+      tr.appendChild(t5);
+
+      var t6 = document.createElement('td');
+      var un = document.createElement('button');
+      un.className = 'btn btn-sm';
+      un.type = 'button';
+      un.textContent = '解封';
+      un.addEventListener('click', function () {
+        un.disabled = true;
+        api('/api/admin', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ key: pass, action: 'unban', type: b.type, value: b.value })
+        }).then(function (r) {
+          if (r.body && r.body.ok) { toast('已解封'); loadBans(); }
+          else { un.disabled = false; toast((r.body && r.body.error) || '解封失败'); }
+        }).catch(function () { un.disabled = false; toast('网络错误'); });
+      });
+      t6.appendChild(un);
+      tr.appendChild(t6);
+
+      body.appendChild(tr);
+    });
+  }
+
+  function loadAudit() {
+    api('/api/admin?view=audit&limit=200&key=' + encodeURIComponent(pass), { headers: { accept: 'application/json' } })
+      .then(function (r) {
+        if (!r.body || !r.body.ok) { toast((r.body && r.body.error) || '读取日志失败'); return; }
+        renderAudit(r.body.data.list || []);
+      }).catch(function () { toast('网络错误'); });
+  }
+
+  var KIND_NAME = {
+    ban: '封禁命中', rate: '频率限制', quota: '错题超额', speed: '速度异常',
+    ticket: '凭证问题', trace: '轨迹矛盾', replay: '重复提交', slow: '用时异常',
+    count: '题数异常', block: '其它拦截'
+  };
+
+  function renderAudit(list) {
+    var body = $('auditBody');
+    body.textContent = '';
+
+    if (!list.length) {
+      $('auditTbl').hidden = true;
+      $('auditEmpty').hidden = false;
+      $('auditEmpty').textContent = '还没有拦截记录';
+      return;
+    }
+    $('auditTbl').hidden = false;
+    $('auditEmpty').hidden = true;
+
+    list.forEach(function (a) {
+      var tr = document.createElement('tr');
+      var cells = [
+        fmtTime(a.ts),
+        a.name || '（空）',
+        a.ip || '—',
+        LEVEL_NAME[a.level] || a.level || '—',
+        KIND_NAME[a.kind] || a.kind || '—',
+        a.reason || '—',
+        (Number(a.correct) || 0) + ' 题 / ' + (Number(a.score) || 0) + ' 分'
+      ];
+      cells.forEach(function (text, i) {
+        var td = document.createElement('td');
+        if (i === 0 || i === 2) td.className = 'num';
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
   }
 
   function logout(msg) {
@@ -423,6 +652,56 @@
   });
 
   $('reloadBtn').addEventListener('click', load);
+  $('viewTabs').addEventListener('click', function (event) {
+    var btn = event.target.closest('.vt');
+    if (!btn) return;
+    switchView(btn.getAttribute('data-view'));
+  });
+
+  $('banBtn').addEventListener('click', function () {
+    var type = $('banType').value;
+    var value = $('banValue').value.trim();
+    if (!value) { toast('先填昵称或 IP'); return; }
+    if (!window.confirm('把「' + value + '」加入黑名单？')) return;
+    api('/api/admin', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ key: pass, action: 'ban', type: type, value: value, reason: $('banReason').value.trim(), ttl: Number($('banTtl').value) || 0 })
+    }).then(function (r) {
+      if (r.body && r.body.ok) {
+        toast('已加入黑名单');
+        $('banValue').value = '';
+        $('banReason').value = '';
+        loadBans();
+      } else toast((r.body && r.body.error) || '封禁失败');
+    }).catch(function () { toast('网络错误'); });
+  });
+
+  $('banSusBtn').addEventListener('click', function () {
+    if (!window.confirm('把所有带 ⚠ 标记的昵称一次性加入黑名单？')) return;
+    api('/api/admin', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ key: pass, action: 'banSuspicious' })
+    }).then(function (r) {
+      if (r.body && r.body.ok) { toast('已封禁 ' + r.body.data.total + ' 个昵称'); loadBans(); }
+      else toast((r.body && r.body.error) || '操作失败');
+    }).catch(function () { toast('网络错误'); });
+  });
+
+  $('auditReload').addEventListener('click', loadAudit);
+  $('auditClear').addEventListener('click', function () {
+    if (!window.confirm('清空全部拦截日志？')) return;
+    api('/api/admin', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ key: pass, action: 'clearAudit' })
+    }).then(function (r) {
+      if (r.body && r.body.ok) { toast('已清空'); loadAudit(); }
+      else toast((r.body && r.body.error) || '操作失败');
+    }).catch(function () { toast('网络错误'); });
+  });
+
   $('clearLevelBtn').addEventListener('click', function () {
     if (!level) { toast('先在上方选一个难度，再清空'); return; }
     clearScope(level, LEVEL_NAME[level]);

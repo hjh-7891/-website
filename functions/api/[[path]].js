@@ -13,7 +13,10 @@
  * 存储：单 key `rounds` 存整个成绩数组（最多保留最近 600 轮），结构 [{name,score,correct,total,maxCombo,level,ts}]
  */
 
-import { issueTicket, inspectSubmit } from '../_guard/anti-cheat.js';
+import {
+  issueTicket, inspectSubmit, normalizeName, recordAudit, bumpReputation,
+  listBans, ban, unban, getAudit, clearAudit, listPublicBans
+} from '../_guard/anti-cheat.js';
 
 const KEY = 'rounds';
 const MAX_ROUNDS = 600;
@@ -91,10 +94,13 @@ function aggregate(rounds, level) {
     const name = safeString(r.name, MAX_NAME);
     if (!name) return;
     if (!map.has(name)) {
-      map.set(name, { name: name, score: 0, rounds: 0, best: 0, bestCombo: 0, ver: '', flagged: false });
+      map.set(name, { name: name, score: 0, rounds: 0, best: 0, bestCombo: 0, ver: '', flagged: false, flags: {} });
     }
     const item = map.get(name);
-    if (r.flag) item.flagged = true;
+    if (r.flag) {
+      item.flagged = true;
+      String(r.flag).split(',').forEach((f) => { if (f) item.flags[f] = true; });
+    }
     const score = toInt(r && r.score, 0);
     item.score += score;
     item.rounds += 1;
@@ -176,6 +182,13 @@ export async function onRequest(context) {
       return ok({ ticket: t.ticket, start: t.start });
     }
 
+    /* 作弊公示：不需要密码，只暴露昵称与封禁时间，IP 已打码 */
+    if (path === '/api/bans') {
+      if (request.method !== 'GET') return fail('请用 GET 取封禁名单', 405);
+      const list = await listPublicBans(env);
+      return ok({ now: Date.now(), count: list.length, list: list });
+    }
+
     if (path === '/api/rank') {
       if (request.method !== 'GET') return fail('请用 GET 取排行榜', 405);
       const level = url.searchParams.get('level') || '';
@@ -198,7 +211,7 @@ export async function onRequest(context) {
         return fail('请求体不是合法 JSON', 400);
       }
 
-      const name = safeString(body && body.name, MAX_NAME);
+      const name = normalizeName(body && body.name).slice(0, MAX_NAME);
       const level = LEVELS.indexOf(body && body.level) >= 0 ? body.level : '';
       const correct = toInt(body && body.correct, -1);
       const total = toInt(body && body.total, -1);
@@ -215,13 +228,22 @@ export async function onRequest(context) {
       const expected = correct * LEVEL_VALUE[level];
       if (score !== expected) return fail('分数与答对数不符（每题 ' + LEVEL_VALUE[level] + ' 分）', 400);
 
-      /* 反作弊插件：速度、错题额度、频率、开局凭证 */
+      /* 反作弊插件：封禁、速度、错题额度、频率、开局凭证、答题轨迹 */
       const elapsed = toInt(body && body.elapsed, -1);
+      const ip = request.headers.get('cf-connecting-ip') || 'unknown';
       const guard = await inspectSubmit(env, {
         name: name, level: level, correct: correct, total: total,
-        score: score, elapsed: elapsed, ticket: body && body.ticket
-      }, { ip: request.headers.get('cf-connecting-ip') || 'unknown' });
-      if (!guard.ok) return fail(guard.reason, guard.status || 400);
+        score: score, elapsed: elapsed, ticket: body && body.ticket,
+        trace: body && body.trace
+      }, { ip: ip });
+      if (!guard.ok) {
+        await recordAudit(env, {
+          name: name, ip: ip, level: level, kind: guard.kind || 'block',
+          reason: guard.reason, score: score, correct: correct
+        });
+        await bumpReputation(env, name.toLowerCase());
+        return fail(guard.reason, guard.status || 400);
+      }
 
       const rounds = await readRounds(env);
       rounds.push({
@@ -233,7 +255,7 @@ export async function onRequest(context) {
         level: level,
         version: version || '0.0.0',
         elapsed: elapsed,
-        flag: guard.flag || '',
+        flag: (guard.flags || []).join(','),
         ts: new Date().toISOString()
       });
 
@@ -247,6 +269,12 @@ export async function onRequest(context) {
     if (path === '/api/admin') {
       if (request.method === 'GET') {
         if (!checkAdmin(env, url.searchParams.get('key'))) return fail('管理员密码不正确', 401);
+
+        /* 反作弊面板的数据入口 */
+        const view = url.searchParams.get('view') || '';
+        if (view === 'bans') return ok({ view: 'bans', list: await listBans(env) });
+        if (view === 'audit') return ok({ view: 'audit', list: await getAudit(env, toInt(url.searchParams.get('limit'), 50)) });
+
         const level = url.searchParams.get('level') || '';
         if (level && LEVELS.indexOf(level) < 0) return fail('未知难度类型', 400);
         const rounds = await readRounds(env);
@@ -287,6 +315,45 @@ export async function onRequest(context) {
         const kept = level ? rounds.filter((r) => !r || r.level !== level) : [];
         await writeRounds(env, kept);
         return ok({ cleared: rounds.length - kept.length, left: kept.length });
+      }
+
+      /* ---- 反作弊相关操作 ---- */
+
+      if (action === 'ban') {
+        const r = await ban(env, String(body.type || 'name'), body.value, body.reason, toInt(body.ttl, 0));
+        if (!r.ok) return fail(r.reason, 400);
+        return ok(r);
+      }
+
+      if (action === 'unban') {
+        const r = await unban(env, String(body.type || 'name'), body.value);
+        return ok(r);
+      }
+
+      if (action === 'clearFlags') {
+        /* 把指定昵称（不填则全部）的可疑标记清掉 */
+        const target = body && body.name ? normalizeName(body.name) : '';
+        let n = 0;
+        rounds.forEach((r) => {
+          if (!r || !r.flag) return;
+          if (target && r.name !== target) return;
+          delete r.flag;
+          n += 1;
+        });
+        await writeRounds(env, rounds);
+        return ok({ cleared: n });
+      }
+
+      if (action === 'banSuspicious') {
+        /* 一键封禁所有带可疑标记的昵称 */
+        const names = [...new Set(rounds.filter((r) => r && r.flag).map((r) => r.name))].filter(Boolean);
+        for (const n of names) await ban(env, 'name', n, '榜单可疑成绩', 0);
+        return ok({ banned: names, total: names.length });
+      }
+
+      if (action === 'clearAudit') {
+        await clearAudit(env);
+        return ok({ cleared: true });
       }
 
       return fail('未知操作：' + (action || '(空)'), 400);
