@@ -356,7 +356,7 @@
 
       <button type="button" class="start-btn" id="startBtn">开始挑战</button>
       <p class="foot-hint" id="startHint">每题 250 分 · 键盘 1–4 选答案 · 打完后取名上榜</p>
-      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v2.5.1 · 单屏版 / 复活赛<br>更新于 2026-12-05 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
+      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v2.5.2 · 单屏版 / 复活赛<br>更新于 2026-12-05 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
     </section>
 
     <section class="view" id="viewPlay" hidden>
@@ -391,7 +391,7 @@
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
     <div class="modal-head">
       <h2 id="rankTitle">排行榜</h2>
-      <button type="button" class="x" data-close aria-label="关闭">×</button>
+      <button type="button" class="x" id="rankCloseX" aria-label="关闭">×</button>
     </div>
     <div class="modal-body">
       <div class="tabs" id="rankTabs">
@@ -402,6 +402,9 @@
       </div>
       <p class="modal-sub" id="rankSub">每个难度单独排名，同一个人只取最好的一局</p>
       <ol class="rank-list" id="rankList"></ol>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="mini-btn" id="rankBackBtn">返回上级</button>
     </div>
   </div>
 </div>
@@ -442,6 +445,7 @@
     <div class="modal-foot">
       <button type="button" class="mini-btn primary" id="againBtn">再来一轮</button>
       <button type="button" class="mini-btn" id="resultRankBtn">看排行榜</button>
+      <button type="button" class="mini-btn" id="homeBtn">回首页</button>
     </div>
   </div>
 </div>
@@ -498,7 +502,7 @@
       <p>键盘 1 / 2 / 3 / 4（或 A / B / C / D）直接选答案；点「退出」放弃本轮，不计入排行榜。</p>
 
       <h3>版本</h3>
-      <p>心算挑战 v2.5.1 · 作者 新力 | 杨博骞 · 2026-12-05 更新：排行榜增加「版本」列，按版本从高到低排——高版本的成绩默认在前，绿色为当前版本，同版本再比最高分。开局不要求取名，打完在结算页填昵称并保存成绩，「再来一轮」沿用刚填的名字。题库按 26 个知识点独立出题并标注考点，复活赛考本轮错题考点，公式用浏览器原生 MathML 排版。</p>
+      <p>心算挑战 v2.5.2 · 作者 新力 | 杨博骞 · 2026-12-05 更新：结算页加「回首页」、排行榜加「返回上级」；排行榜增加「版本」列，按版本从高到低排——高版本的成绩默认在前，绿色为当前版本，同版本再比最高分。开局不要求取名，打完在结算页填昵称并保存成绩，「再来一轮」沿用刚填的名字。题库按 26 个知识点独立出题并标注考点，复活赛考本轮错题考点，公式用浏览器原生 MathML 排版。</p>
     </div>
   </div>
 </div>
@@ -557,7 +561,7 @@
   var memoryRounds = [];
   var rankTab = 'junior';
   /* 上传成绩时一并带上的版本号：排行榜按版本从高到低排，高版本在前 */
-  var APP_VER = '2.5.1';
+  var APP_VER = '2.5.2';
 
   function verParts(v) {
     return String(v || '').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
@@ -1688,9 +1692,20 @@
     });
   }
 
-  function openRank(level) {
+  /* 排行榜的「返回上级」：从结算页进来的就退回结算页，否则退回题目界面 */
+  var rankFrom = 'page';
+
+  function openRank(level, from) {
+    rankFrom = from || 'page';
     openModal('rankModal');
     renderRank(level || state.level);
+  }
+
+  function exitRank() {
+    closeModal('rankModal');
+    var back = rankFrom;
+    rankFrom = 'page';
+    if (back === 'result') openModal('resultModal');
   }
 
   /* ============ 结算 ============ */
@@ -1746,9 +1761,9 @@
     openModal('resultModal');
   }
 
-  /* 结算页取名 → 保存成绩 */
+  /* 结算页取名 → 保存成绩（返回 promise，方便「回首页」等它写完） */
   function saveRoundResult() {
-    if (state.saved) return;
+    if (state.saved) return Promise.resolve();
     var raw = $('saveName').value.replace(/\s+/g, ' ').trim().slice(0, 12);
     state.name = raw || '匿名';
     $('saveName').value = state.name;
@@ -1773,6 +1788,8 @@
         badge.textContent = result.error ? '云端保存失败，已记在本机' : '本机模式：成绩只存在这台电脑';
       }
       if (MODE === 'cloud') renderRank(state.level);
+    }, function () {
+      $('myRankBadge').textContent = '云端保存失败，已记在本机';
     });
   }
 
@@ -1836,8 +1853,27 @@
     showStart();
   });
 
-  $('rankBtn').addEventListener('click', function () { openRank(state.level); });
-  $('resultRankBtn').addEventListener('click', function () { closeModal('resultModal'); openRank(state.level); });
+  $('rankBtn').addEventListener('click', function () { openRank(state.level, 'page'); });
+  $('resultRankBtn').addEventListener('click', function () { closeModal('resultModal'); openRank(state.level, 'result'); });
+  $('rankBackBtn').addEventListener('click', exitRank);
+  $('rankCloseX').addEventListener('click', exitRank);
+  $('homeBtn').addEventListener('click', function () {
+    var typed = $('saveName').value.replace(/\s+/g, ' ').trim().slice(0, 12);
+    if (typed) {
+      state.name = typed;
+      try { localStorage.setItem(NAME_KEY, state.name); } catch (err) { /* 忽略 */ }
+    }
+    var jumped = false;
+    function goHome() {
+      if (jumped) return;
+      jumped = true;
+      location.href = 'index.html';
+    }
+    /* 先落库再走，避免回首页把成绩丢掉；网络卡就 1.2 秒后直接走 */
+    if (state.saved || !state.total) { goHome(); return; }
+    saveRoundResult().then(goHome, goHome);
+    setTimeout(goHome, 1200);
+  });
   $('helpBtn').addEventListener('click', function () { openModal('helpModal'); });
   $('againBtn').addEventListener('click', function () {
     /* 再来一局前，把结算页刚填的名字带上（没填就沿用旧名字） */
@@ -1870,10 +1906,15 @@
     });
   });
 
-  ['rankModal', 'resultModal', 'helpModal'].forEach(function (id) {
+  ['resultModal', 'helpModal'].forEach(function (id) {
     $(id).addEventListener('click', function (event) {
       if (event.target === this) this.hidden = true;
     });
+  });
+
+  /* 排行榜点背景 = 返回上级（从结算页进来的会退回结算页） */
+  $('rankModal').addEventListener('click', function (event) {
+    if (event.target === this) exitRank();
   });
 
   document.addEventListener('keydown', function (event) {
@@ -1898,7 +1939,11 @@
       if (btn) btn.click();
       return;
     }
-    if (event.key === 'Escape') closeAll();
+    if (event.key === 'Escape') {
+      /* 排行榜开着就当作「返回上一级」，别直接关到题目界面 */
+      if (!$('rankModal').hidden) exitRank();
+      else closeAll();
+    }
   });
 
   /* ============ 初始化 ============ */
@@ -1919,7 +1964,7 @@
 
     /* 从首页带 ?rank=1 或 #rank 进来时，直接弹排行榜 */
     if ((location.hash + location.search).toLowerCase().indexOf('rank') > -1) {
-      setTimeout(function () { openRank(state.level); }, 150);
+      setTimeout(function () { openRank(state.level, 'page'); }, 150);
     }
 
     loadCloudRank('junior').then(function (data) {
