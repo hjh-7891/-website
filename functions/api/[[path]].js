@@ -13,6 +13,8 @@
  * 存储：单 key `rounds` 存整个成绩数组（最多保留最近 600 轮），结构 [{name,score,correct,total,maxCombo,level,ts}]
  */
 
+import { issueTicket, inspectSubmit } from '../_guard/anti-cheat.js';
+
 const KEY = 'rounds';
 const MAX_ROUNDS = 600;
 const MAX_NAME = 12;
@@ -89,9 +91,10 @@ function aggregate(rounds, level) {
     const name = safeString(r.name, MAX_NAME);
     if (!name) return;
     if (!map.has(name)) {
-      map.set(name, { name: name, score: 0, rounds: 0, best: 0, bestCombo: 0, ver: '' });
+      map.set(name, { name: name, score: 0, rounds: 0, best: 0, bestCombo: 0, ver: '', flagged: false });
     }
     const item = map.get(name);
+    if (r.flag) item.flagged = true;
     const score = toInt(r && r.score, 0);
     item.score += score;
     item.rounds += 1;
@@ -161,6 +164,18 @@ export async function onRequest(context) {
       return fail('服务端未绑定 KV 命名空间：变量名必须是 RANK', 500);
     }
 
+    /* 开局凭证：反作弊插件发的一次性签名票据 */
+    if (path === '/api/ticket') {
+      if (request.method !== 'GET') return fail('请用 GET 领开局凭证', 405);
+      const level = url.searchParams.get('level') || '';
+      if (LEVELS.indexOf(level) < 0) return fail('未知难度类型', 400);
+      if (String(env.ANTICHEAT || '').toLowerCase() === 'off') {
+        return ok({ ticket: '', start: Date.now(), disabled: true });
+      }
+      const t = await issueTicket(env, level);
+      return ok({ ticket: t.ticket, start: t.start });
+    }
+
     if (path === '/api/rank') {
       if (request.method !== 'GET') return fail('请用 GET 取排行榜', 405);
       const level = url.searchParams.get('level') || '';
@@ -200,6 +215,14 @@ export async function onRequest(context) {
       const expected = correct * LEVEL_VALUE[level];
       if (score !== expected) return fail('分数与答对数不符（每题 ' + LEVEL_VALUE[level] + ' 分）', 400);
 
+      /* 反作弊插件：速度、错题额度、频率、开局凭证 */
+      const elapsed = toInt(body && body.elapsed, -1);
+      const guard = await inspectSubmit(env, {
+        name: name, level: level, correct: correct, total: total,
+        score: score, elapsed: elapsed, ticket: body && body.ticket
+      }, { ip: request.headers.get('cf-connecting-ip') || 'unknown' });
+      if (!guard.ok) return fail(guard.reason, guard.status || 400);
+
       const rounds = await readRounds(env);
       rounds.push({
         name: name,
@@ -209,6 +232,8 @@ export async function onRequest(context) {
         maxCombo: maxCombo,
         level: level,
         version: version || '0.0.0',
+        elapsed: elapsed,
+        flag: guard.flag || '',
         ts: new Date().toISOString()
       });
 

@@ -187,7 +187,7 @@
     </div>
 
     <div class="foot">
-      <span>作者 新力 | 杨博骞 · v2.5.2 · <span>© 2026 保留所有权利</span></span>
+      <span>作者 新力 | 杨博骞 · v2.6.0 · <span>© 2026 保留所有权利</span></span>
       <a href="index.html">返回首页</a>
     </div>
   </section>
@@ -296,6 +296,13 @@
 
       var tdName = document.createElement('td');
       tdName.textContent = item.name || '（空）';
+      if (item.flag) {
+        var warn = document.createElement('span');
+        warn.textContent = ' ⚠';
+        warn.title = '反作弊：' + (item.flag === 'no-ticket' ? '没带开局凭证' : item.flag);
+        warn.style.color = '#c8801c';
+        tdName.appendChild(warn);
+      }
       tr.appendChild(tdName);
 
       var tdLv = document.createElement('td');
