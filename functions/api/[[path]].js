@@ -16,6 +16,7 @@
 const KEY = 'rounds';
 const MAX_ROUNDS = 600;
 const MAX_NAME = 12;
+const MAX_VER = 16;
 const DEFAULT_ADMIN_PASS = '7891';
 /* 每答对一题固定得分：250 分基准 × 类型比例 80% / 100% / 130% / 170% */
 const LEVEL_VALUE = { primary: 200, junior: 250, senior: 325, university: 425 };
@@ -64,7 +65,22 @@ async function writeRounds(env, list) {
   await env.RANK.put(KEY, JSON.stringify(list));
 }
 
-/* 按昵称聚合（可限定难度）：最高单局是排序依据，另带累计积分、局数、最高连击 */
+/* 版本号比较：'2.5.0' → [2,5,0]，缺省当 0，排在最后 */
+function verParts(v) {
+  return String(v || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+}
+function verCmp(a, b) {
+  const pa = verParts(a);
+  const pb = verParts(b);
+  for (let i = 0; i < 3; i += 1) {
+    const x = pa[i] || 0;
+    const y = pb[i] || 0;
+    if (x !== y) return x - y;
+  }
+  return 0;
+}
+
+/* 按昵称聚合（可限定难度）：先按版本从高到低，同版本再比最高单局 */
 function aggregate(rounds, level) {
   const map = new Map();
   rounds.forEach((r) => {
@@ -73,7 +89,7 @@ function aggregate(rounds, level) {
     const name = safeString(r.name, MAX_NAME);
     if (!name) return;
     if (!map.has(name)) {
-      map.set(name, { name: name, score: 0, rounds: 0, best: 0, bestCombo: 0 });
+      map.set(name, { name: name, score: 0, rounds: 0, best: 0, bestCombo: 0, ver: '' });
     }
     const item = map.get(name);
     const score = toInt(r && r.score, 0);
@@ -82,8 +98,12 @@ function aggregate(rounds, level) {
     if (score > item.best) item.best = score;
     const combo = toInt(r && r.maxCombo, 0);
     if (combo > item.bestCombo) item.bestCombo = combo;
+    const ver = safeString(r && r.version, MAX_VER);
+    if (verCmp(ver, item.ver) > 0) item.ver = ver;
   });
   return Array.from(map.values()).sort((a, b) => {
+    const v = verCmp(b.ver, a.ver);
+    if (v !== 0) return v;
     if (b.best !== a.best) return b.best - a.best;
     if (b.rounds !== a.rounds) return b.rounds - a.rounds;
     if (b.bestCombo !== a.bestCombo) return b.bestCombo - a.bestCombo;
@@ -169,6 +189,7 @@ export async function onRequest(context) {
       const total = toInt(body && body.total, -1);
       const maxCombo = toInt(body && body.maxCombo, -1);
       const score = toInt(body && body.score, -1);
+      const version = safeString(body && body.version, MAX_VER).replace(/^v/i, '').replace(/[^0-9.]/g, '');
 
       if (!name) return fail('请填写昵称', 400);
       if (!level) return fail('未知难度类型', 400);
@@ -187,6 +208,7 @@ export async function onRequest(context) {
         total: total,
         maxCombo: maxCombo,
         level: level,
+        version: version || '0.0.0',
         ts: new Date().toISOString()
       });
 

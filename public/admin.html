@@ -85,7 +85,7 @@
 
   /* 表格 */
   .tbl-wrap{overflow-x:auto;margin-top:8px}
-  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:620px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:700px}
   th,td{padding:9px 8px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
   th{font-weight:600;color:var(--ink-3);font-size:11.5px;letter-spacing:.3px}
   td.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
@@ -172,7 +172,7 @@
         <table id="tbl" hidden>
           <thead>
             <tr>
-              <th>时间</th><th>昵称</th><th>难度</th><th>得分</th>
+              <th>时间</th><th>昵称</th><th>难度</th><th>版本</th><th>得分</th>
               <th>答对 / 总</th><th>最高连击</th><th></th>
             </tr>
           </thead>
@@ -187,7 +187,7 @@
     </div>
 
     <div class="foot">
-      <span>作者 新力 | 杨博骞 · v2.5.0 · <span>© 2026 保留所有权利</span></span>
+      <span>作者 新力 | 杨博骞 · v2.5.1 · <span>© 2026 保留所有权利</span></span>
       <a href="index.html">返回首页</a>
     </div>
   </section>
@@ -302,6 +302,12 @@
       tdLv.className = 'lv-' + (item.level || '');
       tdLv.textContent = LEVEL_NAME[item.level] || item.level || '—';
       tr.appendChild(tdLv);
+
+      var tdVer = document.createElement('td');
+      tdVer.className = 'num';
+      var ver = String(item.version || '').replace(/^v/i, '');
+      tdVer.textContent = (ver && ver !== '0.0.0') ? 'v' + ver : '旧版';
+      tr.appendChild(tdVer);
 
       var tdScore = document.createElement('td');
       tdScore.className = 'num';
