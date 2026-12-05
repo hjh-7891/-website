@@ -94,6 +94,11 @@
   .name-row .field-hint{flex:1 1 100%;margin:0}
   .field-hint{font-size:11px;color:var(--ink-3);line-height:1.5}
   .field-hint.err{color:var(--red);font-weight:600}
+  .ban-notice{
+    flex:1 1 100%;margin:2px 0 0;padding:8px 10px;border-radius:8px;
+    border:1px solid rgba(168,50,44,.35);background:rgba(168,50,44,.07);
+    color:#8f2b25;font-size:12px;line-height:1.75;white-space:pre-line;
+  }
   .levels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   @media (min-width:520px){.levels{grid-template-columns:repeat(4,1fr)}}
   .level-btn{
@@ -373,7 +378,7 @@
 
       <button type="button" class="start-btn" id="startBtn">开始挑战</button>
       <p class="foot-hint" id="startHint">每题 250 分 · 键盘 1–4 选答案 · 打完后取名上榜</p>
-      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v2.8.0 · 单屏版 / 复活赛<br>更新于 2026-12-05 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
+      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v2.8.1 · 单屏版 / 复活赛<br>更新于 2026-12-05 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
     </section>
 
     <section class="view" id="viewPlay" hidden>
@@ -463,6 +468,7 @@
         <input id="saveName" type="text" maxlength="12" placeholder="想要上榜就在这里取名，可留空" autocomplete="off">
         <button type="button" class="mini-btn primary" id="saveBtn">保存成绩</button>
         <span class="field-hint" id="saveNameHint">打完再取名，随时可以改；留空按「匿名」记</span>
+        <p class="ban-notice" id="banNotice" hidden></p>
       </div>
       <p class="field-hint ac-line" id="acLine"></p>
       <div class="stats">
@@ -548,7 +554,7 @@
 </div>
 
 <!-- 反作弊插件：开局领签名凭证、结算带上用时；判定全在 functions/_guard/anti-cheat.js -->
-<script src="anti-cheat.js?v=2.8.0"></script>
+<script src="anti-cheat.js?v=2.8.1"></script>
 <script>
 (function () {
   'use strict';
@@ -603,7 +609,7 @@
   var memoryRounds = [];
   var rankTab = 'junior';
   /* 上传成绩时一并带上的版本号：排行榜按版本从高到低排，高版本在前 */
-  var APP_VER = '2.8.0';
+  var APP_VER = '2.8.1';
 
   function verParts(v) {
     return String(v || '').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
@@ -1684,8 +1690,11 @@
       CLOUD[state.level] = r.body.data.list;
       return { saved: 'cloud', rank: r.body.data.rank || 0 };
     }).catch(function (err) {
+      var text = String((err && err.message) || err);
+      /* 被服务器封禁：不落本机榜，也不假装保存成功 */
+      if (/已封禁/.test(text)) return { saved: 'blocked', rank: 0, error: text };
       saveRound();
-      return { saved: 'local', rank: 0, error: String((err && err.message) || err) };
+      return { saved: 'local', rank: 0, error: text };
     });
   }
 
@@ -1894,6 +1903,10 @@
       : '打完再取名，随时可以改；留空按「匿名」记';
     $('saveBtn').disabled = false;
     $('saveBtn').textContent = '保存成绩';
+    $('banNotice').hidden = true;
+    $('banNotice').textContent = '';
+    var line = $('acLine');
+    if (line) line.hidden = false;
 
     /* 反作弊状态：这一局的轨迹和凭证是否齐 */
     var acLine = $('acLine');
@@ -1960,10 +1973,26 @@
         else badge.textContent = '已上传，暂未进前 20';
       } else {
         var msg = String(result.error || '');
-        /* 反作弊拦截会带回具体原因，原样告诉用户，别只说「保存失败」 */
-        var blocked = /凭证|极限|上限|频繁|对不上|异常|提交过|不收|校验/.test(msg);
-        if (blocked) badge.textContent = '未通过校验：' + msg;
-        else badge.textContent = msg ? '云端保存失败，已记在本机' : '本机模式：成绩只存在这台电脑';
+        var isBan = /已封禁/.test(msg);
+        var banBox = $('banNotice');
+        if (isBan) {
+          /* 封禁：单独一块醒目提示，保留换行与联系方式 */
+          banBox.textContent = msg;
+          banBox.hidden = false;
+          badge.textContent = '本局成绩未收录';
+          badge.style.whiteSpace = 'normal';
+          btn.textContent = '无法保存';
+          state.saved = true;
+          $('saveNameHint').textContent = '这个昵称在封禁名单里，本局成绩不会收录';
+          var ac = $('acLine');
+          if (ac) ac.hidden = true;
+        } else {
+          banBox.hidden = true;
+          /* 反作弊拦截会带回具体原因，原样告诉用户，别只说「保存失败」 */
+          var blocked = /凭证|极限|上限|频繁|对不上|异常|提交过|不收|校验/.test(msg);
+          if (blocked) badge.textContent = '未通过校验：' + msg;
+          else badge.textContent = msg ? '云端保存失败，已记在本机' : '本机模式：成绩只存在这台电脑';
+        }
       }
       if (MODE === 'cloud') renderRank(state.level);
     }, function () {

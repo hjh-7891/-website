@@ -152,6 +152,20 @@ export async function unban(env, type, value) {
   return { ok: true, removed: list.length - next.length, total: next.length };
 }
 
+/* 封禁剩余时间的口语化描述：永久 / 3 天 / 5 小时 / 不足 1 小时 */
+export function banSpan(entry) {
+  const until = Number(entry && entry.until) || 0;
+  if (!until) return '永久';
+  const left = until - Date.now();
+  if (left <= 0) return '不足 1 分钟';
+  const min = Math.ceil(left / 60000);
+  if (min < 60) return min + ' 分钟';
+  const hour = Math.ceil(left / 3600000);
+  if (hour < 24) return hour + ' 小时';
+  const day = Math.ceil(left / 86400000);
+  return day + ' 天';
+}
+
 /* 对外的封禁公示：只给昵称、封禁类型、起始/解封时间，IP 打码 */
 export async function listPublicBans(env) {
   const list = await listBans(env);
@@ -393,7 +407,7 @@ export async function inspectSubmit(env, body, ctx) {
   if (banned) {
     return {
       ok: false, status: 403, kind: 'ban',
-      reason: '该' + (banned.type === 'name' ? '昵称' : 'IP') + '已被管理员封禁' + (banned.reason ? '：' + banned.reason : '')
+      reason: '该账号已封禁，剩余时间：' + banSpan(banned) + '。\n如有异议请联系 panjuyu_0324@qq.com'
     };
   }
 
