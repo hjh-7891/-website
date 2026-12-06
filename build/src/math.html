@@ -411,7 +411,7 @@
 
       <button type="button" class="start-btn" id="startBtn">开始挑战</button>
       <p class="foot-hint" id="startHint">每题 250 分 · 键盘 1–4 选答案 · 打完后取名上榜</p>
-      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v3.0.0 · 单屏版 / 复活赛<br>更新于 2026-12-06 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
+      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v3.1.0 · 单屏版 / 复活赛<br>更新于 2026-12-06 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
       <p class="verline"><button type="button" class="linkbtn" id="whatsNewBtn">▸ 版本更新记录</button></p>
     </section>
 
@@ -605,7 +605,7 @@
       <p>键盘 1 / 2 / 3 / 4（或 A / B / C / D）直接选答案；点「退出」放弃本轮，不计入排行榜。</p>
 
       <h3>版本</h3>
-      <p>心算挑战 v2.8.0 · 作者 新力 | 杨博骞 · 2026-12-05 更新：游戏页新增「作弊名单」公示（姓名、封禁起始、时长、解封时间）；结算页加「回首页」、排行榜加「返回上级」；排行榜增加「版本」列，按版本从高到低排——高版本的成绩默认在前，绿色为当前版本，同版本再比最高分。开局不要求取名，打完在结算页填昵称并保存成绩，「再来一轮」沿用刚填的名字。题库按 26 个知识点独立出题并标注考点，复活赛考本轮错题考点，公式用浏览器原生 MathML 排版。</p>
+      <p>心算挑战 v3.1.0 · 作者 新力 | 杨博骞 · 2026-12-06 更新：结算页「回首页」改为回到本页的开局界面，挑难度就能接着打；反作弊插件内联进页面，少传文件也不会掉凭证。排行榜带「版本」列并按版本从高到低排——高版本的成绩默认在前，绿色为当前版本，同版本再比最高分；⚠ 可点开看判定卡，「作弊名单」公示封禁起止。开局不要求取名，打完在结算页填昵称并保存成绩，「再来一轮」沿用刚填的名字。题库按 26 个知识点独立出题并标注考点，复活赛考本轮错题考点，公式用浏览器原生 MathML 排版。</p>
     </div>
   </div>
 </div>
@@ -618,19 +618,18 @@
     </div>
     <div class="modal-body">
       <div class="news-head">
-        <span class="news-ver">v3.0.0</span>
+        <span class="news-ver">v3.1.0</span>
         <span class="news-date">2026-12-06 · 正式版</span>
       </div>
       <ul class="news-list">
-        <li>榜单上的 ⚠ 可以点开：弹出判定卡，逐条列出被标记的原因，并实时显示该昵称是否已被封禁、封禁起止与剩余时间</li>
-        <li>新增「作弊名单」公示：姓名、封禁起始时间、封禁时长、解封时间与剩余时间，IP 只显示网段</li>
-        <li>反作弊完整闭环：封禁名单、开局凭证、答题轨迹、提交频率、信誉档案、审计日志，后台分成绩 / 封禁 / 日志三个视图</li>
-        <li>被封禁账号提交成绩时明确提示「该账号已封禁，剩余时间：X 天」并附申诉邮箱，成绩不入榜</li>
-        <li>页面与脚本加密打包，查看源代码只得到乱码；同时屏蔽右键菜单与 F12 / Ctrl+U 等查看入口</li>
-        <li>榜单带版本列，版本高的成绩默认在前；结算页可「回首页」，排行榜可「返回上级」</li>
+        <li>结算页「回首页」改为回到本页的开局界面：直接挑难度接着打，不再跳去介绍页</li>
+        <li>反作弊插件内联进页面，整页只有一个文件；部署时少传文件，也不会再出现「反作弊插件未加载」</li>
+        <li>插件万一没就绪，页面会自动带缓存驳壳重试两次，开局凭证与答题轨迹照常补齐</li>
+        <li>排行榜的 ⚠ 可疑判定卡、「作弊名单」公示、封禁提示的剩余时间与申诉邮箱，全部保留</li>
       </ul>
       <p class="news-sub">更早的版本</p>
       <ul class="news-old">
+        <li><b>v3.0.0</b>版本号统一，页面内新增更新记录入口</li>
         <li><b>v2.9.0</b>源码保护，整页加密</li>
         <li><b>v2.8.2</b>统一 UTF-8 带 BOM，修源码乱码</li>
         <li><b>v2.8.1</b>封禁提示写清剩余时间与申诉邮箱</li>
@@ -646,7 +645,7 @@
 </div>
 
 <!-- 反作弊插件：开局领签名凭证、结算带上用时；判定全在 functions/_guard/anti-cheat.js -->
-<script src="anti-cheat.js?v=3.0.0"></script>
+<script src="anti-cheat.js?v=3.1.0"></script>
 <script>
 (function () {
   'use strict';
@@ -701,7 +700,7 @@
   var memoryRounds = [];
   var rankTab = 'junior';
   /* 上传成绩时一并带上的版本号：排行榜按版本从高到低排，高版本在前 */
-  var APP_VER = '3.0.0';
+  var APP_VER = '3.1.0';
 
   function verParts(v) {
     return String(v || '').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
@@ -2259,7 +2258,11 @@
     function goHome() {
       if (jumped) return;
       jumped = true;
-      location.href = 'index.html';
+      /* 回的是本页开局界面，不再跳介绍页 */
+      closeAll();
+      showStart();
+      state.saved = true;
+      $('headName').textContent = state.name || '未取名';
     }
     /* 先落库再走，避免回首页把成绩丢掉；网络卡就 1.2 秒后直接走 */
     if (state.saved || !state.total) { goHome(); return; }
