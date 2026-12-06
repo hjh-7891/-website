@@ -253,6 +253,21 @@
   .ban-list .bl-time b{font-family:inherit;font-weight:600;color:var(--ink-2)}
   .ban-note{font-size:11.5px;color:var(--ink-3);line-height:1.7;margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line)}
 
+  /* 可疑成绩详情 */
+  .flag-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 0 8px}
+  .flag-head .flag-name{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .flag-head .flag-score{font-family:var(--font-num);font-weight:700;font-size:15px;color:var(--ink-2);white-space:nowrap}
+  .flag-why{list-style:none;margin:6px 0 0;padding:0}
+  .flag-why li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;padding:7px 6px;border-radius:7px;font-size:12.5px;line-height:1.7}
+  .flag-why li:nth-child(odd){background:var(--paper-2)}
+  .flag-why li b{font-weight:600}
+  .flag-why li i{font-style:normal;color:#c8801c;font-size:12px;line-height:1.6}
+  .flag-why li span{color:var(--ink-3)}
+  .flag-state{margin-top:10px;padding:9px 11px;border-radius:9px;font-size:12.5px;line-height:1.75}
+  .flag-state.banned{border:1px solid rgba(168,50,44,.35);background:rgba(168,50,44,.07);color:#8f2b25}
+  .flag-state.clean{border:1px dashed var(--line);background:var(--paper-2);color:var(--ink-2)}
+  .flag-state.pending{border:1px dashed var(--line);color:var(--ink-3)}
+
   .score-head{text-align:center;padding:4px 0 2px}
   .score-head .label{font-size:11.5px;color:var(--ink-3);letter-spacing:1px}
   .score-head .big{font-family:var(--font-num);font-size:clamp(34px,11vw,52px);font-weight:700;line-height:1.15;letter-spacing:-1px}
@@ -378,7 +393,7 @@
 
       <button type="button" class="start-btn" id="startBtn">开始挑战</button>
       <p class="foot-hint" id="startHint">每题 250 分 · 键盘 1–4 选答案 · 打完后取名上榜</p>
-      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v2.9.0 · 单屏版 / 复活赛<br>更新于 2026-12-05 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
+      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v3.0.0 · 单屏版 / 复活赛<br>更新于 2026-12-06 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
     </section>
 
     <section class="view" id="viewPlay" hidden>
@@ -446,6 +461,29 @@
     <div class="modal-foot">
       <button type="button" class="mini-btn" id="bansReloadBtn">刷新</button>
       <button type="button" class="mini-btn" id="bansBackBtn">返回上级</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="flagModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="flagTitle">
+    <div class="modal-head">
+      <h2 id="flagTitle">这条成绩为什么被标 ⚠</h2>
+      <button type="button" class="x" id="flagCloseX" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="flag-head">
+        <span class="flag-name" id="flagName">—</span>
+        <span class="flag-score" id="flagScore">—</span>
+      </div>
+      <p class="modal-sub" id="flagSub">以下任意一条命中就会打标记，标记不删除成绩，只做提示</p>
+      <ul class="flag-why" id="flagWhy"></ul>
+      <div class="flag-state" id="flagState"></div>
+      <p class="ban-note">判定全部由服务端完成，前端改不了。标记只说明可疑；真的作弊会被管理员加入「作弊名单」，那条成绩不再收录。</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="mini-btn" id="flagBansBtn">看作弊名单</button>
+      <button type="button" class="mini-btn primary" id="flagBackBtn">知道了</button>
     </div>
   </div>
 </div>
@@ -554,7 +592,7 @@
 </div>
 
 <!-- 反作弊插件：开局领签名凭证、结算带上用时；判定全在 functions/_guard/anti-cheat.js -->
-<script src="anti-cheat.js?v=2.9.0"></script>
+<script src="anti-cheat.js?v=3.0.0"></script>
 <script>
 (function () {
   'use strict';
@@ -609,7 +647,7 @@
   var memoryRounds = [];
   var rankTab = 'junior';
   /* 上传成绩时一并带上的版本号：排行榜按版本从高到低排，高版本在前 */
-  var APP_VER = '2.9.0';
+  var APP_VER = '3.0.0';
 
   function verParts(v) {
     return String(v || '').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
@@ -1344,7 +1382,7 @@
   function openModal(id) { $(id).hidden = false; }
   function closeModal(id) { $(id).hidden = true; }
   function closeAll() {
-    ['rankModal', 'bansModal', 'resultModal', 'helpModal', 'reviveModal'].forEach(function (id) { $(id).hidden = true; });
+    ['rankModal', 'bansModal', 'flagModal', 'resultModal', 'helpModal', 'reviveModal'].forEach(function (id) { $(id).hidden = true; });
     stopReviveTimer();
   }
 
@@ -1739,13 +1777,17 @@
       if (item.flagged) {
         var warn = el('i', 'warn', '⚠');
         var why = Object.keys(item.flags || {});
-        warn.title = '这条成绩没通过校验：' + (why.length ? why.map(function (f) {
-          return f === 'no-ticket' ? '没带开局凭证'
-            : f === 'no-trace' ? '没有答题轨迹'
-            : f === 'robotic' ? '答题节奏像脚本'
-            : f === 'repeat-offender' ? '多次违规'
-            : f;
-        }).join('、') : '可疑');
+        warn.title = '点击查看这条成绩被标记的原因';
+        warn.setAttribute('role', 'button');
+        warn.setAttribute('tabindex', '0');
+        warn.addEventListener('click', function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          openFlag(item);
+        });
+        warn.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openFlag(item); }
+        });
         nm.appendChild(warn);
       }
       if (Number(item.rounds) > 1) nm.appendChild(el('i', '', item.rounds + ' 局'));
@@ -1876,6 +1918,73 @@
     bansFrom = 'page';
     if (back === 'result') openModal('resultModal');
     else if (back === 'rank') openModal('rankModal');
+  }
+
+  /* ============ 可疑成绩详情（点榜单的 ⚠） ============ */
+  var FLAG_INFO = {
+    'no-ticket': ['没带开局凭证', '提交时没有 /api/ticket 发的签名票据，可能是绕过页面直接调接口，或者浏览器插件没加载'],
+    'no-trace': ['没有答题轨迹', '只报了总分，没报每题用时与对错，无法核对答题过程是否真实'],
+    'robotic': ['答题节奏像脚本', '每题间隔几乎完全一致，中位反应时间过短，人类答题不会这么整齐'],
+    'repeat-offender': ['多次违规', '这个昵称累计被拦次数已达阈值，之后每次都会被特别留意']
+  };
+
+  function openFlag(item) {
+    var name = String(item.name || '匿名');
+    var flags = Object.keys(item.flags || {});
+    $('flagName').textContent = name;
+    $('flagScore').textContent = Number(item.best || 0).toLocaleString('zh-CN') + ' 分 · v' + String(item.ver || '—');
+
+    var list = $('flagWhy');
+    list.textContent = '';
+    if (!flags.length) {
+      list.appendChild(el('li', '', '（服务端只给了标记，没给具体原因）'));
+    } else {
+      flags.forEach(function (f) {
+        var info = FLAG_INFO[f] || [f, '未知原因'];
+        var li = el('li', '');
+        li.appendChild(el('i', '', '⚠'));
+        var box = el('span', '');
+        box.appendChild(el('b', '', info[0]));
+        box.appendChild(document.createElement('br'));
+        box.appendChild(document.createTextNode(info[1]));
+        li.appendChild(box);
+        list.appendChild(li);
+      });
+    }
+
+    var box = $('flagState');
+    box.className = 'flag-state pending';
+    box.textContent = '正在查这个昵称的封禁状态…';
+    openModal('flagModal');
+
+    if (!apiAvailable()) {
+      box.className = 'flag-state clean';
+      box.textContent = '本机模式：查不到云端封禁状态，只能看上面这些标记。';
+      return;
+    }
+    fetchJson('/api/bans', { headers: { accept: 'application/json' } }, 6000).then(function (r) {
+      var arr = (r && r.body && r.body.data && r.body.data.list) || [];
+      var hit = null;
+      for (var i = 0; i < arr.length; i += 1) {
+        if (arr[i].kind === 'name' && arr[i].name === name) { hit = arr[i]; break; }
+      }
+      if (hit) {
+        box.className = 'flag-state banned';
+        box.textContent = '已封禁 · 起始 ' + fmtTime(hit.since) + ' · 封禁 ' + fmtSpan(hit.duration)
+          + ' · 解封 ' + (hit.permanent ? '不设期限' : fmtTime(hit.until))
+          + (hit.permanent ? '' : '（剩 ' + fmtSpan(hit.until - Date.now()) + '）');
+      } else {
+        box.className = 'flag-state clean';
+        box.textContent = '未封禁 · 仅标记可疑，这条成绩目前照常计入榜单。';
+      }
+    }).catch(function () {
+      box.className = 'flag-state pending';
+      box.textContent = '封禁状态没查到（网络问题），可以到「作弊名单」里确认。';
+    });
+  }
+
+  function exitFlag() {
+    closeModal('flagModal');
   }
 
   /* ============ 结算 ============ */
@@ -2076,6 +2185,13 @@
   $('bansReloadBtn').addEventListener('click', loadBans);
   $('bansBackBtn').addEventListener('click', exitBans);
   $('bansCloseX').addEventListener('click', exitBans);
+  $('flagCloseX').addEventListener('click', exitFlag);
+  $('flagBackBtn').addEventListener('click', exitFlag);
+  $('flagBansBtn').addEventListener('click', function () {
+    closeModal('flagModal');
+    closeModal('rankModal');
+    openBans('page');
+  });
   $('homeBtn').addEventListener('click', function () {
     var typed = $('saveName').value.replace(/\s+/g, ' ').trim().slice(0, 12);
     if (typed) {
@@ -2138,6 +2254,9 @@
   $('bansModal').addEventListener('click', function (event) {
     if (event.target === this) exitBans();
   });
+  $('flagModal').addEventListener('click', function (event) {
+    if (event.target === this) exitFlag();
+  });
 
   document.addEventListener('keydown', function (event) {
     var map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
@@ -2154,7 +2273,7 @@
       return;
     }
 
-    var playing = !$('viewPlay').hidden && $('rankModal').hidden && $('resultModal').hidden && $('helpModal').hidden && $('bansModal').hidden;
+    var playing = !$('viewPlay').hidden && $('rankModal').hidden && $('resultModal').hidden && $('helpModal').hidden && $('bansModal').hidden && $('flagModal').hidden;
     if (playing && !state.answered && Object.prototype.hasOwnProperty.call(map, key)) {
       event.preventDefault();
       var btn = $('options').children[map[key]];
@@ -2162,8 +2281,9 @@
       return;
     }
     if (event.key === 'Escape') {
-      /* 排行榜开着就当作「返回上一级」，别直接关到题目界面 */
-      if (!$('rankModal').hidden) exitRank();
+      /* 详情卡压在最上层，先关它；再按排行榜 / 作弊名单逐级返回 */
+      if (!$('flagModal').hidden) exitFlag();
+      else if (!$('rankModal').hidden) exitRank();
       else if (!$('bansModal').hidden) exitBans();
       else closeAll();
     }
