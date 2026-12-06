@@ -2350,6 +2350,20 @@
     }
   });
 
+  /* 反作弊插件兜底：没加载上就带缓存驳壳再拉两次（防缓存了旧的 404） */
+  (function ensureGuard(tries) {
+    if (window.AntiCheat || tries > 2) return;
+    var s = document.createElement('script');
+    s.src = 'anti-cheat.js?r=' + Date.now();
+    s.onload = function () {
+      if (window.AntiCheat && typeof state === 'object' && state && state.level) {
+        window.AntiCheat.begin(state.level);
+      }
+    };
+    s.onerror = function () { setTimeout(function () { ensureGuard(tries + 1); }, 1000); };
+    document.body.appendChild(s);
+  })(0);
+
   /* ============ 初始化 ============ */
   (function init() {
     $('ringBar').setAttribute('stroke-dasharray', String(RING_LEN));

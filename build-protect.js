@@ -92,9 +92,16 @@ function shell(title, payload) {
 const pages = ['math.html', 'index.html', 'info.html', 'admin.html'];
 const report = [];
 
+/* 反作弊插件先读出来：页面引用它的地方直接内联，
+   这样整页不依赖第二个文件，少传一个文件也不会挂 */
+const acSrcRaw = fs.readFileSync(path.join(SRC, 'anti-cheat.js'), 'utf8');
+
 pages.forEach((name) => {
   const src = fs.readFileSync(path.join(SRC, name), 'utf8');
   let body = squeeze(src);
+  /* 引用 anti-cheat.js 的标签改成内联 */
+  body = body.replace(/<script\s+src="anti-cheat\.js[^"]*"\s*><\/script>/gi,
+    function () { return '<script>' + acSrcRaw.replace(/<\/script>/gi, '<\\/script>') + '</script>'; });
   /* 注入防查看脚本（页面自身还没有时） */
   if (body.indexOf('contextmenu') < 0) body = body.replace(/<\/body>/i, SHIELD + '</body>');
   const out = shell(titleOf(src), pack(body));
