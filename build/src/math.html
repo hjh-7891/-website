@@ -268,6 +268,24 @@
   .flag-state.clean{border:1px dashed var(--line);background:var(--paper-2);color:var(--ink-2)}
   .flag-state.pending{border:1px dashed var(--line);color:var(--ink-3)}
 
+  /* 版本更新记录 */
+  .verline{margin:6px 0 0;text-align:center}
+  .linkbtn{
+    border:0;background:none;padding:2px 4px;font:inherit;font-size:12px;
+    color:var(--teal);cursor:pointer;border-bottom:1px dashed rgba(39,117,106,.4);
+  }
+  .linkbtn:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .news-head{display:flex;align-items:baseline;gap:9px;padding:2px 0 8px;border-bottom:1px solid var(--line)}
+  .news-head .news-ver{font-family:var(--font-num);font-size:19px;font-weight:700;color:var(--teal)}
+  .news-head .news-date{font-size:11.5px;color:var(--ink-3)}
+  .news-list{list-style:none;margin:10px 0 0;padding:0}
+  .news-list li{position:relative;padding:6px 0 6px 15px;font-size:12.5px;line-height:1.75}
+  .news-list li::before{content:"";position:absolute;left:3px;top:14px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+  .news-sub{margin:14px 0 4px;font-size:11.5px;color:var(--ink-3);letter-spacing:.5px}
+  .news-old{list-style:none;margin:0;padding:0}
+  .news-old li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;padding:4px 2px;font-size:12px;color:var(--ink-2);line-height:1.65}
+  .news-old li b{font-family:var(--font-num);color:var(--ink-3);font-weight:600}
+
   .score-head{text-align:center;padding:4px 0 2px}
   .score-head .label{font-size:11.5px;color:var(--ink-3);letter-spacing:1px}
   .score-head .big{font-family:var(--font-num);font-size:clamp(34px,11vw,52px);font-weight:700;line-height:1.15;letter-spacing:-1px}
@@ -394,6 +412,7 @@
       <button type="button" class="start-btn" id="startBtn">开始挑战</button>
       <p class="foot-hint" id="startHint">每题 250 分 · 键盘 1–4 选答案 · 打完后取名上榜</p>
       <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v3.0.0 · 单屏版 / 复活赛<br>更新于 2026-12-06 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
+      <p class="verline"><button type="button" class="linkbtn" id="whatsNewBtn">▸ 版本更新记录</button></p>
     </section>
 
     <section class="view" id="viewPlay" hidden>
@@ -587,6 +606,41 @@
 
       <h3>版本</h3>
       <p>心算挑战 v2.8.0 · 作者 新力 | 杨博骞 · 2026-12-05 更新：游戏页新增「作弊名单」公示（姓名、封禁起始、时长、解封时间）；结算页加「回首页」、排行榜加「返回上级」；排行榜增加「版本」列，按版本从高到低排——高版本的成绩默认在前，绿色为当前版本，同版本再比最高分。开局不要求取名，打完在结算页填昵称并保存成绩，「再来一轮」沿用刚填的名字。题库按 26 个知识点独立出题并标注考点，复活赛考本轮错题考点，公式用浏览器原生 MathML 排版。</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="newsModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
+    <div class="modal-head">
+      <h2 id="newsTitle">版本更新记录</h2>
+      <button type="button" class="x" id="newsCloseX" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="news-head">
+        <span class="news-ver">v3.0.0</span>
+        <span class="news-date">2026-12-06 · 正式版</span>
+      </div>
+      <ul class="news-list">
+        <li>榜单上的 ⚠ 可以点开：弹出判定卡，逐条列出被标记的原因，并实时显示该昵称是否已被封禁、封禁起止与剩余时间</li>
+        <li>新增「作弊名单」公示：姓名、封禁起始时间、封禁时长、解封时间与剩余时间，IP 只显示网段</li>
+        <li>反作弊完整闭环：封禁名单、开局凭证、答题轨迹、提交频率、信誉档案、审计日志，后台分成绩 / 封禁 / 日志三个视图</li>
+        <li>被封禁账号提交成绩时明确提示「该账号已封禁，剩余时间：X 天」并附申诉邮箱，成绩不入榜</li>
+        <li>页面与脚本加密打包，查看源代码只得到乱码；同时屏蔽右键菜单与 F12 / Ctrl+U 等查看入口</li>
+        <li>榜单带版本列，版本高的成绩默认在前；结算页可「回首页」，排行榜可「返回上级」</li>
+      </ul>
+      <p class="news-sub">更早的版本</p>
+      <ul class="news-old">
+        <li><b>v2.9.0</b>源码保护，整页加密</li>
+        <li><b>v2.8.2</b>统一 UTF-8 带 BOM，修源码乱码</li>
+        <li><b>v2.8.1</b>封禁提示写清剩余时间与申诉邮箱</li>
+        <li><b>v2.8.0</b>新增「作弊名单」公示</li>
+        <li><b>v2.7.0</b>反作弊完整版，后台三视图与安全响应头</li>
+        <li><b>v2.6.0</b>反作弊插件，开局凭证 + 速度 / 额度 / 频率校验</li>
+      </ul>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="mini-btn primary" id="newsBackBtn">知道了</button>
     </div>
   </div>
 </div>
@@ -1382,7 +1436,7 @@
   function openModal(id) { $(id).hidden = false; }
   function closeModal(id) { $(id).hidden = true; }
   function closeAll() {
-    ['rankModal', 'bansModal', 'flagModal', 'resultModal', 'helpModal', 'reviveModal'].forEach(function (id) { $(id).hidden = true; });
+    ['rankModal', 'bansModal', 'flagModal', 'newsModal', 'resultModal', 'helpModal', 'reviveModal'].forEach(function (id) { $(id).hidden = true; });
     stopReviveTimer();
   }
 
@@ -2192,6 +2246,9 @@
     closeModal('rankModal');
     openBans('page');
   });
+  $('whatsNewBtn').addEventListener('click', function () { openModal('newsModal'); });
+  $('newsCloseX').addEventListener('click', function () { closeModal('newsModal'); });
+  $('newsBackBtn').addEventListener('click', function () { closeModal('newsModal'); });
   $('homeBtn').addEventListener('click', function () {
     var typed = $('saveName').value.replace(/\s+/g, ' ').trim().slice(0, 12);
     if (typed) {
@@ -2257,6 +2314,9 @@
   $('flagModal').addEventListener('click', function (event) {
     if (event.target === this) exitFlag();
   });
+  $('newsModal').addEventListener('click', function (event) {
+    if (event.target === this) this.hidden = true;
+  });
 
   document.addEventListener('keydown', function (event) {
     var map = { '1': 0, '2': 1, '3': 2, '4': 3, a: 0, b: 1, c: 2, d: 3 };
@@ -2273,7 +2333,7 @@
       return;
     }
 
-    var playing = !$('viewPlay').hidden && $('rankModal').hidden && $('resultModal').hidden && $('helpModal').hidden && $('bansModal').hidden && $('flagModal').hidden;
+    var playing = !$('viewPlay').hidden && $('rankModal').hidden && $('resultModal').hidden && $('helpModal').hidden && $('bansModal').hidden && $('flagModal').hidden && $('newsModal').hidden;
     if (playing && !state.answered && Object.prototype.hasOwnProperty.call(map, key)) {
       event.preventDefault();
       var btn = $('options').children[map[key]];
@@ -2282,7 +2342,8 @@
     }
     if (event.key === 'Escape') {
       /* 详情卡压在最上层，先关它；再按排行榜 / 作弊名单逐级返回 */
-      if (!$('flagModal').hidden) exitFlag();
+      if (!$('newsModal').hidden) $('newsModal').hidden = true;
+      else if (!$('flagModal').hidden) exitFlag();
       else if (!$('rankModal').hidden) exitRank();
       else if (!$('bansModal').hidden) exitBans();
       else closeAll();
