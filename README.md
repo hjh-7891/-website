@@ -40,11 +40,16 @@
 ## 目录
 
 ```
+build/src/*.html          可改的源码（math / index / info / admin）
+build/src/anti-cheat.js   前端反作弊：领开局凭证、记录答题轨迹
+build.js                  把 build/src 原样复制到 public（明文，无加密）
 public/math.html          游戏页（访问 /math.html）
 public/index.html        首页：玩法介绍 + 两个按钮（开始挑战 → math.html / 查看排行榜 → math.html?rank=1，直达排行榜弹窗）
 public/info.html          关于本站：玩法规则、题目范围、技术说明、版本记录
 public/admin.html         排行榜管理后台：输密码后查看 / 删除单条 / 清空
 functions/api/[[path]].js  排行榜与后台接口（/api/* 全捕获）
+functions/_guard/anti-cheat.js  服务端反作弊判定
+tools/cheat-sim.js        反作弊自测：模拟 16 种作弊提交
 ```
 
 ## 接口
@@ -107,6 +112,13 @@ KV 单 key `rounds` 存一个数组，最多保留最近 600 轮：
 - 无法在网页端真正阻止截图；浏览器层面只能做到「切到别的应用时页面模糊」。
 
 ## 版本
+
+**v3.2.0** · 作者 新力 | 杨博骞 · 2026-12-07
+
+- 取消源码保护：`public/` 下就是明文 HTML / JS，查看源代码看到真实代码，右键、F12、Ctrl+U 不再拦截
+- 构建改为 `node build.js`：把 `build/src` 原样复制到 `public`（UTF-8 带 BOM），`build-protect.js` 与加密流程移除
+- 反作弊判定位置不变：全部在 `functions/_guard/anti-cheat.js`，前端可见代码也改不了判定
+- 结算页「回首页」仍回到本页开局界面（v3.1.0 的改动保留）
 
 **v3.1.0** · 作者 新力 | 杨博骞 · 2026-12-06
 
