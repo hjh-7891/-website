@@ -14,7 +14,7 @@
  */
 
 import {
-  issueTicket, inspectSubmit, normalizeName, recordAudit, bumpReputation,
+  issueTicket, inspectSubmit, normalizeName, nameKey, recordAudit, bumpReputation,
   listBans, ban, unban, getAudit, clearAudit, listPublicBans
 } from '../_guard/anti-cheat.js';
 
@@ -187,6 +187,41 @@ export async function onRequest(context) {
       if (request.method !== 'GET') return fail('请用 GET 取封禁名单', 405);
       const list = await listPublicBans(env);
       return ok({ now: Date.now(), count: list.length, list: list });
+    }
+
+    /* 某个昵称的全部游玩记录：只给分数/难度/时间，按分数从高到低 */
+    if (path === '/api/player') {
+      if (request.method !== 'GET') return fail('请用 GET 查游玩记录', 405);
+      const wanted = normalizeName(url.searchParams.get('name'));
+      if (!wanted) return fail('请提供昵称', 400);
+      const level = url.searchParams.get('level') || '';
+      if (level && LEVELS.indexOf(level) < 0) return fail('未知难度类型', 400);
+      const rounds = await readRounds(env);
+      const key = nameKey(wanted);
+      const mine = rounds.filter((r) => r && nameKey(r.name) === key && (!level || r.level === level));
+      const list = mine
+        .map((r) => ({
+          ts: String(r.ts || ''),
+          level: r.level,
+          score: toInt(r.score, 0),
+          correct: toInt(r.correct, 0),
+          total: toInt(r.total, 0),
+          maxCombo: toInt(r.maxCombo, 0),
+          version: safeString(r.version, MAX_VER),
+          flag: String(r.flag || '')
+        }))
+        .sort((a, b) => (b.score - a.score) || String(b.ts).localeCompare(String(a.ts)))
+        .slice(0, 300);
+      const best = list.length ? list[0].score : 0;
+      const sum = list.reduce((acc, r) => acc + r.score, 0);
+      return ok({
+        name: wanted,
+        level: level || 'all',
+        rounds: mine.length,
+        best: best,
+        avg: list.length ? Math.round(sum / list.length) : 0,
+        list: list
+      });
     }
 
     if (path === '/api/rank') {

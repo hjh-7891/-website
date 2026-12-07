@@ -226,6 +226,26 @@
   .rank-list .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rank-list .nm i{font-style:normal;font-weight:400;font-size:10.5px;color:var(--ink-3);margin-left:5px}
   .rank-list .nm i.warn{color:#c8801c;font-size:11px;cursor:help}
+  .rank-list .nm b{font-weight:600;border-bottom:1px dashed rgba(39,117,106,.45);cursor:pointer}
+  .rank-list .nm b:hover{color:var(--teal)}
+  /* 游玩记录 */
+  .pl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 0 6px}
+  .pl-head .pl-name{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pl-head .pl-count{font-family:var(--font-num);font-size:12px;color:var(--ink-3);white-space:nowrap}
+  .pl-list{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}
+  .pl-list li{display:grid;grid-template-columns:22px 62px minmax(0,1fr) auto;gap:8px;align-items:center;
+    padding:7px 6px;border-radius:7px;font-size:12.5px}
+  .pl-list li:nth-child(odd){background:var(--paper-2)}
+  .pl-list .no{font-family:var(--font-num);font-size:11.5px;color:var(--ink-3);text-align:right}
+  .pl-list li:first-child .no{color:var(--accent);font-weight:700}
+  .pl-list .lv{font-size:10.5px;color:var(--ink-2);background:var(--paper);border:1px solid var(--line);
+    border-radius:5px;padding:1px 5px;text-align:center;white-space:nowrap}
+  .pl-list .mid{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pl-list .mid .t{font-family:var(--font-num);font-size:11px;color:var(--ink-3);margin-left:6px}
+  .pl-list .mid i{font-style:normal;font-size:10.5px;color:#c8801c;margin-left:5px}
+  .pl-list .sc{font-family:var(--font-num);font-weight:700;white-space:nowrap}
+  .pl-list .sc small{font-weight:400;font-size:10px;color:var(--ink-3);margin-left:1px}
+  .pl-list li.empty{display:block;padding:16px 10px;background:none !important;color:var(--ink-3);text-align:center}
   .ac-line{margin:2px 0 0;font-size:11.5px;color:var(--ink-3)}
   .ac-line.bad{color:#c8801c}
   .rank-list .sc{font-family:var(--font-num);font-weight:700}
@@ -411,7 +431,7 @@
 
       <button type="button" class="start-btn" id="startBtn">开始挑战</button>
       <p class="foot-hint" id="startHint">每题 250 分 · 键盘 1–4 选答案 · 打完后取名上榜</p>
-      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v3.2.0 · 单屏版 / 复活赛<br>更新于 2026-12-07 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
+      <p class="byline"><b>作者 新力 | 杨博骞</b> · 心算挑战 v3.3.0 · 单屏版 / 复活赛<br>更新于 2026-12-07 <br><a href="index.html">首页</a> · <a href="info.html">关于本站</a> · <a href="admin.html">管理员界面</a> <br>© 2026 保留所有权利</p>
       <p class="verline"><button type="button" class="linkbtn" id="whatsNewBtn">▸ 版本更新记录</button></p>
     </section>
 
@@ -503,6 +523,26 @@
     <div class="modal-foot">
       <button type="button" class="mini-btn" id="flagBansBtn">看作弊名单</button>
       <button type="button" class="mini-btn primary" id="flagBackBtn">知道了</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="playerModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="playerTitle">
+    <div class="modal-head">
+      <h2 id="playerTitle">游玩记录</h2>
+      <button type="button" class="x" id="playerCloseX" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="pl-head">
+        <span class="pl-name" id="plName">—</span>
+        <span class="pl-count" id="plCount">—</span>
+      </div>
+      <p class="modal-sub" id="plSub">按单局得分从高到低排列</p>
+      <ul class="pl-list" id="plList"></ul>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="mini-btn" id="playerBackBtn">返回排行榜</button>
     </div>
   </div>
 </div>
@@ -605,7 +645,7 @@
       <p>键盘 1 / 2 / 3 / 4（或 A / B / C / D）直接选答案；点「退出」放弃本轮，不计入排行榜。</p>
 
       <h3>版本</h3>
-      <p>心算挑战 v3.2.0 · 作者 新力 | 杨博骞 · 2026-12-07 更新：取消源码保护，页面与脚本回到明文，可直接查看、直接修改，右键与 F12 不再屏蔽；结算页「回首页」回到本页开局界面。排行榜带「版本」列并按版本从高到低排——高版本的成绩默认在前，绿色为当前版本，同版本再比最高分；⚠ 可点开看判定卡，「作弊名单」公示封禁起止。开局不要求取名，打完在结算页填昵称并保存成绩，「再来一轮」沿用刚填的名字。题库按 26 个知识点独立出题并标注考点，复活赛考本轮错题考点，公式用浏览器原生 MathML 排版。</p>
+      <p>心算挑战 v3.3.0 · 作者 新力 | 杨博骞 · 2026-12-07 更新：取消源码保护，页面与脚本回到明文，可直接查看、直接修改，右键与 F12 不再屏蔽；结算页「回首页」回到本页开局界面。排行榜带「版本」列并按版本从高到低排——高版本的成绩默认在前，绿色为当前版本，同版本再比最高分；⚠ 可点开看判定卡，「作弊名单」公示封禁起止。开局不要求取名，打完在结算页填昵称并保存成绩，「再来一轮」沿用刚填的名字。题库按 26 个知识点独立出题并标注考点，复活赛考本轮错题考点，公式用浏览器原生 MathML 排版。</p>
     </div>
   </div>
 </div>
@@ -618,25 +658,25 @@
     </div>
     <div class="modal-body">
       <div class="news-head">
-        <span class="news-ver">v3.2.0</span>
+        <span class="news-ver">v3.3.0</span>
         <span class="news-date">2026-12-07 · 正式版</span>
       </div>
       <ul class="news-list">
-        <li>取消源码保护：页面与脚本回到明文，浏览器「查看源代码」看到的就是真实代码，可直接复制、直接改</li>
-        <li>同时撤掉右键菜单屏蔽与 F12 / Ctrl+U / Ctrl+Shift+I 的拦截，开发者工具可以正常打开</li>
-        <li>构建方式简化：改完 <code>build/src</code> 里的源码，跑 <code>node build.js</code> 原样复制到 <code>public</code>，不再加密</li>
-        <li>反作弊判定依旧全在服务端：开局凭证、答题轨迹、频率限制、封禁名单一个不少，前端能看到代码也改不了判定</li>
+        <li>排行榜上点<b>昵称</b>就能看这位玩家的全部游玩记录：一共打过几局、最高分、平均分，逐局列出难度、得分、答对 / 总题、最长连对与提交时间</li>
+        <li>记录按单局得分从高到低排列，同分再按时间从新到旧；被标过可疑的那局会带 ⚠ 提示</li>
+        <li>新增只读接口 <code>/api/player?name=</code>，只返回分数与时间，不含 IP；本机榜同样可点，读的是本机记录</li>
+        <li>游玩记录压在排行榜上层，Esc、点背景都能关，关掉回到排行榜继续看</li>
       </ul>
       <p class="news-sub">更早的版本</p>
       <ul class="news-old">
+        <li><b>v3.2.0</b>取消源码保护，页面回到明文</li>
         <li><b>v3.1.0</b>结算「回首页」回到开局界面，插件内联</li>
         <li><b>v3.0.0</b>版本号统一，页面内新增更新记录入口</li>
         <li><b>v2.9.0</b>源码保护，整页加密</li>
         <li><b>v2.8.2</b>统一 UTF-8 带 BOM，修源码乱码</li>
         <li><b>v2.8.1</b>封禁提示写清剩余时间与申诉邮箱</li>
         <li><b>v2.8.0</b>新增「作弊名单」公示</li>
-        <li><b>v2.7.0</b>反作弊完整版，后台三视图与安全响应头</li>
-        <li><b>v2.6.0</b>反作弊插件，开局凭证 + 速度 / 额度 / 频率校验</li>
+        <li><b>v2.7.0</b>反作弊完整版，后台三视图</li>
       </ul>
     </div>
     <div class="modal-foot">
@@ -646,7 +686,7 @@
 </div>
 
 <!-- 反作弊插件：开局领签名凭证、结算带上用时；判定全在 functions/_guard/anti-cheat.js -->
-<script src="anti-cheat.js?v=3.2.0"></script>
+<script src="anti-cheat.js?v=3.3.0"></script>
 <script>
 (function () {
   'use strict';
@@ -701,7 +741,7 @@
   var memoryRounds = [];
   var rankTab = 'junior';
   /* 上传成绩时一并带上的版本号：排行榜按版本从高到低排，高版本在前 */
-  var APP_VER = '3.2.0';
+  var APP_VER = '3.3.0';
 
   function verParts(v) {
     return String(v || '').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
@@ -1436,7 +1476,7 @@
   function openModal(id) { $(id).hidden = false; }
   function closeModal(id) { $(id).hidden = true; }
   function closeAll() {
-    ['rankModal', 'bansModal', 'flagModal', 'newsModal', 'resultModal', 'helpModal', 'reviveModal'].forEach(function (id) { $(id).hidden = true; });
+    ['rankModal', 'bansModal', 'flagModal', 'playerModal', 'newsModal', 'resultModal', 'helpModal', 'reviveModal'].forEach(function (id) { $(id).hidden = true; });
     stopReviveTimer();
   }
 
@@ -1827,7 +1867,20 @@
     list.slice(0, 20).forEach(function (item, i) {
       var li = el('li', item.name === state.name ? 'me' : '');
       li.appendChild(el('span', 'no', String(i + 1)));
-      var nm = el('span', 'nm', item.name);
+      var nm = el('span', 'nm');
+      var nameBtn = el('b', '', item.name);
+      nameBtn.title = '点击查看「' + item.name + '」的全部游玩记录';
+      nameBtn.setAttribute('role', 'button');
+      nameBtn.setAttribute('tabindex', '0');
+      nameBtn.addEventListener('click', function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        openPlayer(item.name);
+      });
+      nameBtn.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPlayer(item.name); }
+      });
+      nm.appendChild(nameBtn);
       if (item.flagged) {
         var warn = el('i', 'warn', '⚠');
         var why = Object.keys(item.flags || {});
@@ -1876,6 +1929,78 @@
     var back = rankFrom;
     rankFrom = 'page';
     if (back === 'result') openModal('resultModal');
+  }
+
+  /* ============ 某位玩家的全部游玩记录 ============ */
+  function playerRows(list) {
+    var box = $('plList');
+    box.textContent = '';
+    if (!list.length) {
+      box.appendChild(el('li', 'empty', '这位玩家还没有留下的成绩记录。'));
+      return;
+    }
+    list.forEach(function (r, i) {
+      var li = el('li', '');
+      li.appendChild(el('span', 'no', String(i + 1)));
+      var info = levelInfo(r.level);
+      li.appendChild(el('span', 'lv', info ? info.name : '—'));
+      var mid = el('span', 'mid', '答对 ' + (Number(r.correct) || 0) + ' / ' + (Number(r.total) || 0) + ' 题');
+      if (Number(r.maxCombo)) mid.appendChild(document.createTextNode(' · 连击 ' + Number(r.maxCombo)));
+      mid.appendChild(el('span', 't', fmtTime(Date.parse(r.ts) || 0)));
+      if (r.flag) {
+        var w = el('i', '', '⚠');
+        w.title = '这局被标了可疑：' + String(r.flag).split(',').filter(Boolean).join(' / ');
+        mid.appendChild(w);
+      }
+      li.appendChild(mid);
+      var sc = el('span', 'sc', Number(r.score || 0).toLocaleString('zh-CN'));
+      sc.appendChild(el('small', '', '分'));
+      li.appendChild(sc);
+      box.appendChild(li);
+    });
+  }
+
+  function openPlayer(name) {
+    $('plName').textContent = name;
+    $('plCount').textContent = '取记录中…';
+    $('plList').textContent = '';
+    $('plSub').textContent = '按单局得分从高到低排列';
+    openModal('playerModal');
+
+    var mine = function (rows) {
+      var list = rows.filter(function (r) { return String(r.name || '').trim() === name; })
+        .sort(function (a, b) {
+          var d = (Number(b.score) || 0) - (Number(a.score) || 0);
+          return d || String(b.ts).localeCompare(String(a.ts));
+        });
+      $('plCount').textContent = '共 ' + list.length + ' 局';
+      if (list.length) {
+        var best = Number(list[0].score) || 0;
+        var sum = list.reduce(function (acc, r) { return acc + (Number(r.score) || 0); }, 0);
+        $('plSub').textContent = '最高 ' + best.toLocaleString('zh-CN') + ' 分 · 平均 '
+          + Math.round(sum / list.length).toLocaleString('zh-CN') + ' 分 · 按得分从高到低';
+      }
+      playerRows(list);
+    };
+
+    if (MODE === 'cloud' && apiAvailable()) {
+      fetchJson('/api/player?name=' + encodeURIComponent(name), { headers: { accept: 'application/json' } }, 6000)
+        .then(function (r) {
+          if (!r.ok || !r.body || !r.body.ok) throw new Error((r.body && r.body.error) || '取记录失败');
+          var data = r.body.data;
+          $('plCount').textContent = '共 ' + data.rounds + ' 局';
+          $('plSub').textContent = '最高 ' + Number(data.best || 0).toLocaleString('zh-CN') + ' 分 · 平均 '
+            + Number(data.avg || 0).toLocaleString('zh-CN') + ' 分 · 按得分从高到低';
+          playerRows(data.list || []);
+        })
+        .catch(function (err) {
+          $('plCount').textContent = '云端没取到';
+          $('plSub').textContent = String((err && err.message) || '先看看本机记录');
+          mine(readRounds());
+        });
+    } else {
+      mine(readRounds());
+    }
   }
 
   /* ============ 作弊公示（公开只读，不显示 IP 全址） ============ */
@@ -2249,6 +2374,11 @@
   $('whatsNewBtn').addEventListener('click', function () { openModal('newsModal'); });
   $('newsCloseX').addEventListener('click', function () { closeModal('newsModal'); });
   $('newsBackBtn').addEventListener('click', function () { closeModal('newsModal'); });
+  $('playerCloseX').addEventListener('click', function () { closeModal('playerModal'); });
+  $('playerBackBtn').addEventListener('click', function () { closeModal('playerModal'); });
+  $('playerModal').addEventListener('click', function (event) {
+    if (event.target === this) this.hidden = true;
+  });
   $('homeBtn').addEventListener('click', function () {
     var typed = $('saveName').value.replace(/\s+/g, ' ').trim().slice(0, 12);
     if (typed) {
@@ -2337,7 +2467,7 @@
       return;
     }
 
-    var playing = !$('viewPlay').hidden && $('rankModal').hidden && $('resultModal').hidden && $('helpModal').hidden && $('bansModal').hidden && $('flagModal').hidden && $('newsModal').hidden;
+    var playing = !$('viewPlay').hidden && $('rankModal').hidden && $('resultModal').hidden && $('helpModal').hidden && $('bansModal').hidden && $('flagModal').hidden && $('playerModal').hidden && $('newsModal').hidden;
     if (playing && !state.answered && Object.prototype.hasOwnProperty.call(map, key)) {
       event.preventDefault();
       var btn = $('options').children[map[key]];
@@ -2345,8 +2475,9 @@
       return;
     }
     if (event.key === 'Escape') {
-      /* 详情卡压在最上层，先关它；再按排行榜 / 作弊名单逐级返回 */
-      if (!$('newsModal').hidden) $('newsModal').hidden = true;
+      /* 游玩记录压在排行榜之上，先关它；再按详情卡 / 更新记录 / 排行榜逐级返回 */
+      if (!$('playerModal').hidden) $('playerModal').hidden = true;
+      else if (!$('newsModal').hidden) $('newsModal').hidden = true;
       else if (!$('flagModal').hidden) exitFlag();
       else if (!$('rankModal').hidden) exitRank();
       else if (!$('bansModal').hidden) exitBans();
